@@ -52,7 +52,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const roll = await new Roll("1d6").evaluate();
     const wind = DIRECTIONS[roll.total - 1];
     await this.actor.update({"system.wind": wind});
-    await roll.toMessage({flavor: "Vento — " + wind}, {rollMode: "gmroll"});
+    await roll.toMessage({flavor: "Vento — " + wind}, {messageMode: "gm"});
     this.render();
   }
 
@@ -62,9 +62,11 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const roll = await new Roll("1d6").evaluate();
     const condition = conditions[roll.total - 1];
     const update = {"system.condition": condition};
-    if (condition === "Mudança de Vento") update["system.wind"] = DIRECTIONS[(await new Roll("1d6").evaluate()).total - 1];
+    const windRoll = condition === "Mudança de Vento" ? await new Roll("1d6").evaluate() : null;
+    if (windRoll) update["system.wind"] = DIRECTIONS[windRoll.total - 1];
     await this.actor.update(update);
-    await roll.toMessage({flavor: condition + " — consulte as condições marítimas e resolva efeitos imediatos.",}, {rollMode: "gmroll"});
+    await roll.toMessage({flavor: condition + " — consulte as condições marítimas e resolva efeitos imediatos.",}, {messageMode: "gm"});
+    if (windRoll) await windRoll.toMessage({flavor: "Vento — " + update["system.wind"]}, {messageMode: "gm"});
     this.render();
   }
 
@@ -91,6 +93,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ].filter(Boolean);
       await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: this.actor}),
         whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+        rolls: [roll, draw?.roll].filter(Boolean),
         content: message.map(line => "<p>" + line + "</p>").join("")});
       this.render();
     } catch (error) {
