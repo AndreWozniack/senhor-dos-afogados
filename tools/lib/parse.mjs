@@ -33,9 +33,11 @@ function titleCase(name) {
 }
 
 const clean = s => s.replace(/[–−‒]/g, "-").replace(/(^|[\s(])([+-])\s+(\d)/g, "$1$2$3");
+// O livro não hifeniza sozinho: hífen no fim da linha é da própria palavra.
+const glue = (before, after) => before + (/\p{L}-$/u.test(before) ? "" : " ") + after;
 const paragraphs = rows => rows.reduce((list, row) => {
   if (row.para || !list.length) list.push(row.text);
-  else list[list.length - 1] += " " + row.text;
+  else list[list.length - 1] = glue(list.at(-1), row.text);
   return list;
 }, []);
 
@@ -83,7 +85,7 @@ function readAbilities(rows) {
   for (const row of rows) {
     const start = row.para && /^(\p{Lu}[^.:]{1,30})\.\s+(.*)$/u.exec(row.text);
     if (start) abilities.push({nome: start[1], texto: start[2]});
-    else if (abilities.length) abilities.at(-1).texto += " " + row.text;
+    else if (abilities.length) abilities.at(-1).texto = glue(abilities.at(-1).texto, row.text);
   }
   return abilities;
 }

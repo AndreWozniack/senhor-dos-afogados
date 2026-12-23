@@ -33,7 +33,7 @@ export function compare(reviewed, extracted, {naoLidos = [], fontes = [], folhas
   if (!extracted.length && reviewed.length) fail("nenhum registro reconhecido no PDF: o layout pode ter mudado");
 
   for (const record of reviewed) {
-    const matches = extracted.filter(e => e.nome === key(record));
+    const matches = extracted.filter(e => e.nome === record.nome || e.nome === key(record));
     if (!matches.length) {
       if (!record.manual && !record.usaFicha) fail(`${record.nome}: não encontrado no livro`);
       continue;
@@ -47,7 +47,7 @@ export function compare(reviewed, extracted, {naoLidos = [], fontes = [], folhas
     }
   }
 
-  const known = new Set(reviewed.map(key));
+  const known = new Set(reviewed.flatMap(r => [r.nome, key(r)]));
   for (const found of mergeDraft([], extracted)) {
     if (!known.has(found.nome)) fail(`novo no livro: ${found.nome}${found.folha ? ` (folha ${found.folha})` : ""}`);
   }

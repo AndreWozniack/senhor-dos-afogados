@@ -95,3 +95,6 @@ test("draft seguido de revisão e check, de ponta a ponta", async () => {
 });
 
 test("nada revisado e nada no livro não é falha", () => assert.deepEqual(compare([], []), {linhas: [], falhou: false}));
+
+test("registro com chave também casa o próprio nome impresso em outra folha", () => assert.equal(
+  compare([{nome: "Cobra", chave: "Cobra da Lagoa", ca: 9}], [{nome: "Cobra", ca: 9}, {nome: "Cobra da Lagoa", ca: 9}]).falhou, false));

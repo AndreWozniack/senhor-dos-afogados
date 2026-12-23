@@ -91,3 +91,10 @@ test("habilidades continuam depois do subtítulo de combate naval", () => {
   const [c] = parseCreatures([sheet(5, column(36, rows))]).criaturas;
   assert.deepEqual(c.habilidades, [{nome: "Investida", texto: "Bate no casco."}]);
 });
+
+test("palavra partida no hífen volta a ser uma só", () => {
+  const rows = [[36, "Bicho Manso", 17], [70, "Quem chega perto aproxima-"], [86, "se devagar."],
+    [110, "CA 11, PV 7, ATQ 1 garra +1 (1d4), MV"], [126, "próximo, FOR +0, DES +0, CON +0,"], [142, "INT +0, SAB +0, CAR +0, AL N, NV 1."]];
+  const [c] = parseCreatures([sheet(5, column(36, rows))]).criaturas;
+  assert.equal(c.descricao, "Quem chega perto aproxima-se devagar.");
+});
