@@ -22,7 +22,9 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 - 8 diários de cenário e Atlas do backup Obsidian, privados para o Mestre.
 - 17 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos. As duas tabelas de encontros usam a edição diagramada; as demais usam o backup Obsidian. Os textos de referência indicam sua origem.
 
-As classes, criaturas, itens, mapas e aventuras ainda estão representados no conteúdo de referência do manuscrito. Sua integração como documentos jogáveis de Shadowdark, cenas e tokens ocorrerá em versões posteriores.
+- Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
+
+Mapas e aventuras ainda estão representados no conteúdo de referência do manuscrito. Cenas e tokens ocorrerão em versões posteriores.
 
 ## Regras implementadas
 
