@@ -3,8 +3,14 @@ import { resolve, join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import showdown from "showdown";
 import { id } from "./lib/ids.mjs";
+import { loadContent, validateContent } from "./lib/content.mjs";
+import { toDocuments } from "./lib/documents.mjs";
 
 const root = resolve(import.meta.dirname, "..");
+// O conteúdo revisado é conferido antes de qualquer escrita.
+const content = await loadContent(process.env.SDA_CONTENT ?? join(root, "content"));
+const errors = validateContent(content);
+if (errors.length) throw new Error("Conteúdo inválido:\n" + errors.join("\n"));
 const backup = resolve(root, "..");
 const directories = await readdir(backup);
 const obsidian = resolve(backup, process.env.SDA_OBSIDIAN ?? directories.filter(n => n.startsWith("Backup Obsidian")).sort().at(-1), "Barlavento");
@@ -100,14 +106,15 @@ const tables = rollNotes.flatMap(note => {
   });
 });
 
-for (const [name, docs] of Object.entries({embarcacoes: ships, regras: journals, atlas, tabelas: tables})) {
+for (const [name, docs] of Object.entries({embarcacoes: ships, regras: journals, atlas, tabelas: tables, ...toDocuments(content)})) {
   const input = join(root, ".build", name);
   await rm(input, {recursive: true, force: true});
   await mkdir(input, {recursive: true});
-  const collection = {embarcacoes: "actors", regras: "journal", atlas: "journal", tabelas: "tables"}[name];
+  const collection = {embarcacoes: "actors", regras: "journal", atlas: "journal", tabelas: "tables",
+    criaturas: "actors", armas: "items", classes: "items", talentos: "items", "talentos-tabelas": "tables"}[name];
   for (const doc of docs) {
     const keyed = {...doc, _key: "!" + collection + "!" + doc._id};
-    for (const embedded of ["pages", "results"]) {
+    for (const embedded of ["pages", "results", "items"]) {
       if (doc[embedded]) keyed[embedded] = doc[embedded].map(child => ({...child, _key: "!" + collection + "." + embedded + "!" + doc._id + "." + child._id}));
     }
     await writeFile(join(input, doc._id + ".json"), JSON.stringify(keyed, null, 2));
