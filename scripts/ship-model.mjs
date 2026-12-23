@@ -4,7 +4,8 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const {StringField, NumberField, BooleanField} = foundry.data.fields;
     const number = (initial = 0, min = 0) => new NumberField({initial, min, integer: true, nullable: false});
-    const choice = (initial, choices) => new StringField({initial, choices, nullable: false});
+    // Com "choices", o Foundry recusa texto vazio a menos que "blank" seja declarado.
+    const choice = (initial, choices) => new StringField({initial, choices, nullable: false, blank: choices.includes("")});
     return {
       model: new StringField({initial: "Chalupa"}),
       size: choice("Menor", ["Menor", "Médio", "Grande", "Colossal"]),
