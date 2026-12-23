@@ -43,6 +43,19 @@ Execute `npm ci`, `npm run build` e `npm test` na raiz do módulo. Node.js 24 ou
 O conversor encontra os backups adjacentes mais recentes pelo nome; use variáveis de ambiente `SDA_OBSIDIAN` e `SDA_EDITION` para selecionar outros diretórios de backup com a mesma estrutura.
 A automação de atualização dos compêndios recompila os respectivos documentos de origem; fichas já importadas para a campanha mantêm seu próprio estado.
 
+## Classes, armas e criaturas
+
+Os dados revisados ficam em `content/` (fora deste repositório) e viram compêndios no `npm run build`.
+Com `SDA_PDF` apontando para o PDF da edição (requer `pdftotext`, do poppler):
+
+1. `npm run draft` acrescenta a `content/` o que ainda não existe. Nada já revisado é alterado.
+2. Revise cada registro contra a página.
+3. `npm run check` lista o que o livro tem de diferente. `npm run check -- --aceitar` registra a versão atual das folhas.
+4. `npm run build`.
+
+Marque com `"manual": true` o que o extrator não lê (folhas em imagem), com `"ignorar": ["campo"]` uma
+diferença intencional e com `"chave"` o nome impresso quando o nome revisado for outro.
+
 ## Integração do Figma
 
 A ficha definitiva consumirá o mesmo modelo de dados e ações. Para a composição, os grupos disponíveis são:

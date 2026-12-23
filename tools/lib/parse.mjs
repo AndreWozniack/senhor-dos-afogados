@@ -204,7 +204,7 @@ export function parseTalents(sheets) {
           if (!match) break;
           talentos.push({de: Number(match[1]), ate: Number(match[2] ?? match[1]), texto: match[3]});
         }
-        tables.push({classe: titleCase(header[1].toLocaleUpperCase("pt")), talentos});
+        tables.push({classe: titleCase(header[1].toLocaleUpperCase("pt")), folha: sheet.folha, talentos});
       });
     }
   }

@@ -74,7 +74,7 @@ test("linha de arma com células separadas", () => assert.deepEqual(
 
 test("tabela de talentos", () => assert.deepEqual(
   parseTalents([sheet(1, column(456, [[50, "TALENTOS DO TESTADOR", 17], [90, "2d6 Efeito"], [110, "2 Sorte grande"], [130, "3-6 Sorte pequena"], [150, "12 Escolha um"], [200, "TÍTULOS", 17], [230, "1-2 Aprendiz"]]))]),
-  [{classe: "Testador", talentos: [{de: 2, ate: 2, texto: "Sorte grande"}, {de: 3, ate: 6, texto: "Sorte pequena"}, {de: 12, ate: 12, texto: "Escolha um"}]}]));
+  [{classe: "Testador", folha: 1, talentos: [{de: 2, ate: 2, texto: "Sorte grande"}, {de: 3, ate: 6, texto: "Sorte pequena"}, {de: 12, ate: 12, texto: "Escolha um"}]}]));
 
 test("saída do pdftotext vira folhas com linhas", () => {
   const xml = `<doc><page width="840.0" height="595.0"><flow><block><line xMin="36.0" yMin="100.0" xMax="90.0" yMax="111.0"><word xMin="36" yMin="100" xMax="50" yMax="111">Sal</word><word xMin="52" yMin="100" xMax="90" yMax="111">&amp;amp;</word></line></block></flow></page><page width="840.0" height="595.0"></page></doc>`.replace("&amp;amp;", "&amp;");
