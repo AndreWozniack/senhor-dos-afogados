@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
 import { readdir, readFile, mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve, join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import showdown from "showdown";
+import { id } from "./lib/ids.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const backup = resolve(root, "..");
@@ -10,7 +10,6 @@ const directories = await readdir(backup);
 const obsidian = resolve(backup, process.env.SDA_OBSIDIAN ?? directories.filter(n => n.startsWith("Backup Obsidian")).sort().at(-1), "Barlavento");
 const edition = resolve(backup, process.env.SDA_EDITION ?? directories.filter(n => n.startsWith("Backup Markdown")).sort().at(-1), "01 - Manuscrito");
 const converter = new showdown.Converter({tables: true, ghCodeBlocks: true, simplifiedAutoLink: true});
-const id = key => createHash("sha256").update(key.normalize("NFC")).digest("hex").slice(0, 16);
 const text = s => s.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")
   .replace(/!\[\[[^\]]+\]\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, label) => label ?? target)
   .replace(/^.*(?:Abrir capítulo na edição diagramada|PDF · folha).*$/gm, "");
