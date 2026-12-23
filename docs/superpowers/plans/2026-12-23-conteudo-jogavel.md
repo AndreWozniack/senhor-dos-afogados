@@ -30,6 +30,16 @@
 4. Sinal de menos tipográfico (`–`, `−`) e ficha quebrada em várias linhas: valores corretos, nunca positivos por engano. (Task 3)
 5. Dois registros com o mesmo nome, ou referência a arma inexistente: `build` falha antes de tocar em `packs/`. (Task 1)
 
+## Revisão de 23-12: o livro ainda vai ganhar aventuras
+
+Novas aventuras deslocam folhas e podem renumerar capítulos. Vale o que está aqui quando divergir das tarefas 3 a 5:
+
+- `parseCreatures` procura fichas em **todas** as folhas, sem depender de número de capítulo. Criaturas de aventura também viram atores.
+- `naoLidos`: folha sem texto extraível, ou com mais marcas `ATQ` do que fichas reconhecidas.
+- Navios com nome de modelo do catálogo não são extraídos.
+- `fontes.json` = `{folhas: [sha256]}` do texto sem números de página e sem linhas `CAPÍTULO n`. Folha é "nova ou alterada" se o hash não está na lista, em qualquer posição.
+- Registro revisado sem par extraído falha, salvo se tiver `"manual": true`.
+
 ## Dados de referência
 
 PDF: folhas de 839 x 595 pt, quatro colunas de 210 pt. Folhas do PDF: classes 9–10, armas 11, bestiário entre os títulos `CAPÍTULO 9` e `CAPÍTULO 10` (hoje 62–73). Algumas folhas são imagem (hoje a 71) e não têm texto extraível.
