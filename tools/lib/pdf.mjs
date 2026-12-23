@@ -8,10 +8,15 @@ const decode = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (all, code) => code[0] =
   ? String.fromCodePoint(code[1] === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1)))
   : ENTITIES[code] ?? all);
 
+// "palavras" guarda a posição de cada palavra, para ler colunas de tabela.
+const words = body => [...body.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"[^>]*>([\s\S]*?)<\/word>/g)]
+  .map(([, x, y, x1, text]) => ({x: Math.round(Number(x)), x1: Math.round(Number(x1)), y: Math.round(Number(y)), text: decode(text)}));
+
 export function parseBoxes(xml) {
   return [...xml.matchAll(/<page width="([\d.]+)"[^>]*>([\s\S]*?)<\/page>/g)].map(([, width, body], index) => ({
     folha: index + 1,
     width: Math.round(Number(width)),
+    palavras: words(body),
     linhas: [...body.matchAll(/<line xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([\s\S]*?)<\/line>/g)]
       .map(([, x, y, yMax, words]) => ({
         x: Math.round(Number(x)), y: Math.round(Number(y)), h: Math.round(Number(yMax) - Number(y)),

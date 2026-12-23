@@ -79,8 +79,9 @@ test("tabela de talentos", () => assert.deepEqual(
 test("saída do pdftotext vira folhas com linhas", () => {
   const xml = `<doc><page width="840.0" height="595.0"><flow><block><line xMin="36.0" yMin="100.0" xMax="90.0" yMax="111.0"><word xMin="36" yMin="100" xMax="50" yMax="111">Sal</word><word xMin="52" yMin="100" xMax="90" yMax="111">&amp;amp;</word></line></block></flow></page><page width="840.0" height="595.0"></page></doc>`.replace("&amp;amp;", "&amp;");
   assert.deepEqual(parseBoxes(xml), [
-    {folha: 1, width: 840, linhas: [{x: 36, y: 100, h: 11, text: "Sal &"}]},
-    {folha: 2, width: 840, linhas: []}
+    {folha: 1, width: 840, palavras: [{x: 36, x1: 50, y: 100, text: "Sal"}, {x: 52, x1: 90, y: 100, text: "&"}],
+      linhas: [{x: 36, y: 100, h: 11, text: "Sal &"}]},
+    {folha: 2, width: 840, palavras: [], linhas: []}
   ]);
 });
 

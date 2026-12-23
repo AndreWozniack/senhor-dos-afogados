@@ -52,6 +52,12 @@ test("tabela de talentos precisa cobrir 2 a 12 sem buraco", () => {
   assert.match(errors(c), /talentos/);
 });
 
+test("tabela com buraco é erro de conteúdo", () => {
+  const content = fixture();
+  content.tabelas = [{nome: "Furada", linhas: [{de: 2, ate: 6, celulas: ["x"]}]}];
+  assert.match(errors(content), /Furada: os resultados precisam começar em 1/);
+});
+
 test("arquivo ausente cita npm run draft", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sda-"));
   await writeFile(join(dir, "criaturas.json"), "[]");

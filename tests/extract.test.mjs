@@ -83,6 +83,7 @@ test("draft seguido de revisão e check, de ponta a ponta", async () => {
   assert.equal(run(["draft"], env).status, 0);
   const records = JSON.parse(await readFile(file, "utf8"));
   assert.equal(records[0].pv, 7);
+  assert.deepEqual(JSON.parse(await readFile(join(content, "tabelas.json"), "utf8")), []);
   assert.equal(run(["check"], env).status, 0);
 
   records[0].pv = 99;

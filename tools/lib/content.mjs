@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { validateTables } from "./tables.mjs";
 
 // Itens do compêndio shadowdark.gear reaproveitados pelas classes.
 export const SYSTEM_GEAR = {
@@ -22,12 +23,13 @@ export async function loadContent(dir) {
       throw new Error(`${file}: ${error.message}`);
     }
   };
-  const [criaturas, itens, classes] = await Promise.all(["criaturas.json", "itens.json", "classes.json"].map(read));
-  return {criaturas, itens, classes};
+  const [criaturas, itens, classes, tabelas] = await Promise.all(
+    ["criaturas.json", "itens.json", "classes.json", "tabelas.json"].map(read));
+  return {criaturas, itens, classes, tabelas};
 }
 
-export function validateContent({criaturas, itens, classes}) {
-  const errors = [];
+export function validateContent({criaturas, itens, classes, tabelas = []}) {
+  const errors = validateTables(tabelas);
   const check = (ok, label, field) => ok || errors.push(`${label}: campo "${field}" ausente ou inválido`);
   const texts = (record, label, fields) => fields.forEach(f => check(typeof record[f] === "string" && record[f].trim(), label, f));
   const integers = (record, label, fields) => fields.forEach(f => check(Number.isInteger(record[f]), label, f));

@@ -6,6 +6,7 @@ import { readSheets } from "./lib/pdf.mjs";
 import { parseCreatures, parseTalents, parseWeapons } from "./lib/parse.mjs";
 import { compare, hashSheet, mergeDraft } from "./lib/compare.mjs";
 import { loadContent } from "./lib/content.mjs";
+import { compareTables, parseRollTables } from "./lib/tables.mjs";
 
 const EMPTY_AMMO = {nome: "", quantidade: 1, espacos: 1, po: 0, descricao: ""};
 const root = resolve(import.meta.dirname, "..");
@@ -31,6 +32,7 @@ async function read() {
   if (!creatures.criaturas.length) throw new Error("Nenhuma ficha reconhecida no PDF. Nada foi alterado.");
   return {
     ...creatures, armas: parseWeapons(sheets, creatures.naoLidos), classes: parseTalents(sheets).map(newClass),
+    tabelas: parseRollTables(sheets),
     folhas: sheets.map(sheet => ({folha: sheet.folha, hash: hashSheet(sheet)}))
   };
 }
@@ -50,6 +52,10 @@ async function draft() {
     await save("itens.json", {armas: merged.armas, municao: itens?.municao ?? EMPTY_AMMO});
   }
   if (!savedClasses || merged.classes.length > classes.length) await save("classes.json", merged.classes);
+  // O nome de cada tabela é dado na revisão.
+  if (!await optional("tabelas.json")) {
+    await save("tabelas.json", book.tabelas.map((t, i) => ({nome: `Tabela ${i + 1} (folha ${t.folha})`, ...t})));
+  }
   if (!await optional("fontes.json")) await save("fontes.json", {folhas: book.folhas.map(f => f.hash)});
 
   console.log(`Acrescentados: ${merged.criaturas.length - criaturas.length} criaturas e navios, ` +
@@ -64,7 +70,8 @@ async function check(accept) {
   const results = [
     compare(reviewed.criaturas, book.criaturas, {naoLidos: book.naoLidos, fontes, folhas: book.folhas}),
     compare(reviewed.itens.armas, book.armas),
-    compare(reviewed.classes, book.classes.map(({nome, talentos}) => ({nome, talentos})))
+    compare(reviewed.classes, book.classes.map(({nome, talentos}) => ({nome, talentos}))),
+    compareTables(reviewed.tabelas, book.tabelas)
   ];
   if (accept) await save("fontes.json", {folhas: book.folhas.map(f => f.hash)});
   const lines = results.flatMap(r => r.linhas);

@@ -20,7 +20,8 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 - 15 modelos de embarcação, catálogo do capítulo 2.
 - 12 diários com os capítulos da edição diagramada de 23/12/2026, preservando o texto extraído para consulta.
 - 8 diários de cenário e Atlas do backup Obsidian, privados para o Mestre.
-- 17 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos. As duas tabelas de encontros usam a edição diagramada; as demais usam o backup Obsidian. Os textos de referência indicam sua origem.
+- 17 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos, com o texto do livro (`content/tabelas.json`). `npm run check` compara cada linha com o PDF; Encontros Diurnos, Encontros Noturnos e Canções Lendárias são conferidas à mão.
+- Compatível com Dice So Nice: as rolagens da ficha naval vão ao chat como rolagens de verdade. O módulo não altera funções do sistema (não usa libWrapper).
 
 - Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
 
