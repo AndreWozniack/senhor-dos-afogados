@@ -196,7 +196,7 @@ test("PDF inexistente: sai com erro e não cria content/", () => { /* spawnSync 
 **Files:** Create `content/{criaturas,itens,classes,fontes}.json`.
 
 - [ ] **Step 1:** `SDA_PDF="$HOME/Desktop/O Senhor dos Afogados.pdf" npm run draft`.
-- [ ] **Step 2:** Conferir cada registro contra a imagem da página (ferramenta Read com `pages`), folha por folha. Completar à mão o que veio em `naoLidos`. Esperado hoje: 28 fichas de texto, as tabelas de navio do bestiário, 3 armas, 2 classes. Contagem diferente: explicar ao André antes de seguir. Personagens que "utilizam a ficha de" outra entram com `usaFicha`.
+- [ ] **Step 2:** Conferir cada registro contra a imagem da página (ferramenta Read com `pages`), folha por folha. Completar à mão o que veio em `naoLidos`. Esperado hoje: 28 fichas de criatura (uma delas em folha de imagem), as tabelas de navio do bestiário, 3 armas, 2 classes. Contagem diferente: explicar ao André antes de seguir. Personagens que "utilizam a ficha de" outra entram com `usaFicha`.
 - [ ] **Step 3:** `npm run check` e `npm test` sem falhas. Diferença intencional vai em `ignorar`. Erro do próprio livro: não corrigir, listar para o André.
 - [ ] **Step 4:** `git -C content init && git -C content add -A && git -C content commit -m "content: reviewed transcription"`.
 - [ ] **Step 5:** `git status --porcelain` na raiz não mostra `content/`.
