@@ -1,0 +1,19 @@
+{
+  "id": "senhor-dos-afogados",
+  "title": "O Senhor dos Afogados",
+  "description": "Suplemento de pirataria em Barlavento para Shadowdark RPG.",
+  "version": "0.1.0",
+  "compatibility": {"minimum": "14", "verified": "14"},
+  "relationships": {"systems": [{"id": "shadowdark", "type": "system", "compatibility": {"minimum": "4.1.3"}}]},
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/ship.css"],
+  "languages": [{"lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json"}, {"lang": "en", "name": "English (fallback)", "path": "lang/pt-BR.json"}],
+  "documentTypes": {"Actor": {"embarcacao": {}}},
+  "packs": [
+    {"name": "embarcacoes", "label": "Embarcações de Barlavento", "type": "Actor", "system": "shadowdark", "path": "packs/embarcacoes"},
+    {"name": "regras", "label": "O Senhor dos Afogados — Manuscrito", "type": "JournalEntry", "path": "packs/regras", "ownership": {"PLAYER": "NONE", "TRUSTED": "NONE"}},
+    {"name": "atlas", "label": "Barlavento — Notas do Mestre", "type": "JournalEntry", "path": "packs/atlas", "ownership": {"PLAYER": "NONE", "TRUSTED": "NONE"}},
+    {"name": "tabelas", "label": "Barlavento — Tabelas", "type": "RollTable", "path": "packs/tabelas", "ownership": {"PLAYER": "NONE", "TRUSTED": "NONE"}}
+  ],
+  "packFolders": [{"name": "O Senhor dos Afogados", "sorting": "a", "packs": ["embarcacoes", "regras", "atlas", "tabelas"]}]
+}

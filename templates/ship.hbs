@@ -1,0 +1,65 @@
+<div class="sda-ship-body">
+  <p><strong>{{ship.model}}</strong> · Porte {{ship.size}}</p>
+  {{#if ship.description}}<details><summary>Descrição do modelo</summary>{{{ship.description}}}</details>{{/if}}
+  <fieldset {{#unless editable}}disabled{{/unless}}>
+    <legend>Embarcação</legend>
+    <div class="sda-grid">
+      <label>Nome <input name="name" value="{{document.name}}"></label>
+      <label>CA <input type="number" name="system.ac" value="{{ship.ac}}" min="0"></label>
+      <label>Casco atual <input type="number" name="system.hull" value="{{ship.hull}}" min="0"></label>
+      <label>Casco máximo <input type="number" name="system.hullMax" value="{{ship.hullMax}}" min="0"></label>
+      <label>Manobra <input type="number" name="system.maneuver" value="{{ship.maneuver}}"></label>
+      <label>Ritmo à vela <input type="number" name="system.sailPace" value="{{ship.sailPace}}" min="0"></label>
+      <label>Ritmo a remo <input type="number" name="system.rowPace" value="{{ship.rowPace}}" min="0"></label>
+      <label>Propulsão <select name="system.propulsion">{{selectOptions propulsionOptions selected=ship.propulsion}}</select></label>
+      <label>Montagens <input type="number" name="system.mounts" value="{{ship.mounts}}" min="0"></label>
+      <label>Avaria <input type="checkbox" name="system.damaged" {{checked ship.damaged}}></label>
+      <label>Bônus de velame <input type="number" name="system.sailBonus" value="{{ship.sailBonus}}" min="0"></label>
+      <label>Velame latino <input type="checkbox" name="system.latinSail" {{checked ship.latinSail}}></label>
+    </div>
+  </fieldset>
+  <fieldset {{#unless editable}}disabled{{/unless}}>
+    <legend>Tripulação e abastecimento</legend>
+    <div class="sda-grid">
+      <label>Trip. mínima <input type="number" name="system.crewMin" value="{{ship.crewMin}}" min="1"></label>
+      <label>Capacidade <input type="number" name="system.crewMax" value="{{ship.crewMax}}" min="1"></label>
+      <label>Pessoas vivas a bordo <input type="number" name="system.living" value="{{ship.living}}" min="0"></label>
+      <label>Pessoas aptas <input type="number" name="system.operational" value="{{ship.operational}}" min="0"></label>
+      <label>Marujos comuns <input type="number" name="system.sailors" value="{{ship.sailors}}" min="0"></label>
+      <label>Moral <select name="system.morale" data-dtype="Number">{{selectOptions moraleOptions selected=ship.morale}}</select></label>
+      <label>Provisões <input type="number" name="system.provisions" value="{{ship.provisions}}" min="0"></label>
+      <label>Materiais (lotes) <input type="number" name="system.materials" value="{{ship.materials}}" min="0"></label>
+      <label>Carga adicional <input type="number" name="system.otherCargo" value="{{ship.otherCargo}}" min="0"></label>
+      <label>Capacidade de carga <input type="number" name="system.cargo" value="{{ship.cargo}}" min="0"></label>
+    </div>
+    <p>Autonomia: <strong>{{autonomyText}}</strong> dias · Carga: <strong>{{ship.cargoUsed}} / {{ship.cargo}}</strong></p>
+  </fieldset>
+  <fieldset {{#unless editable}}disabled{{/unless}}>
+    <legend>Navegação</legend>
+    <div class="sda-grid">
+      <label>Destino <input name="system.destination" value="{{ship.destination}}"></label>
+      <label>Perigo <select name="system.danger">{{selectOptions dangers selected=ship.danger}}</select></label>
+      <label>Rumo <select name="system.heading">{{selectOptions directions selected=ship.heading}}</select></label>
+      <label>Vento <select name="system.wind">{{selectOptions directions selected=ship.wind}}</select></label>
+      <label>Condição <select name="system.condition">{{selectOptions weather selected=ship.condition}}</select></label>
+      <label>Ancorado <input type="checkbox" name="system.anchored" {{checked ship.anchored}}></label>
+      <label>Refúgio seguro <input type="checkbox" name="system.safeHaven" {{checked ship.safeHaven}}></label>
+    </div>
+    <p>Ritmo efetivo: <strong>{{ship.effectivePace}}</strong> hex/dia · Dia {{ship.day}} · {{ship.travelled}} hex percorridos · Contador {{ship.encounterCounter}}</p>
+    {{#if editable}}<button type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar alterações</button>{{/if}}
+  </fieldset>
+  {{#if canNavigate}}
+    <p>Salve as alterações da ficha antes de avançar o dia.</p>
+    <div class="sda-actions">
+      <button type="button" data-action="wind">Sortear vento</button>
+      <button type="button" data-action="weather">Sortear condição</button>
+      {{#if ship.incursion}}
+        <label>Hexágonos neste dia <input data-day-distance type="number" value="{{ship.effectivePace}}" min="0" max="{{ship.effectivePace}}"></label>
+        <button type="button" data-action="day">Avançar um dia</button>
+        <button type="button" data-action="finish">Encerrar incursão</button>
+      {{else}}
+        <button type="button" data-action="start">Iniciar incursão</button>
+      {{/if}}
+    </div>
+  {{/if}}
+</div>

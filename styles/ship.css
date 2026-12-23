@@ -1,0 +1,6 @@
+.sda-ship .sda-ship-body { padding: 0.5rem; overflow: auto; }
+.sda-ship .sda-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.sda-ship .sda-grid label { display: flex; flex-direction: column; gap: .25rem; }
+.sda-ship .sda-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.sda-ship .sda-actions button { flex: 1 1 auto; }
+.sda-ship fieldset { margin-bottom: .5rem; }

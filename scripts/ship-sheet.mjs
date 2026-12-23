@@ -1,0 +1,102 @@
+import { advanceDay, DIRECTIONS, needsEncounterCheck, validateShip } from "./navigation.mjs";
+
+const ID = "senhor-dos-afogados";
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ActorSheetV2 } = foundry.applications.sheets;
+
+export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["sda-ship"],
+    position: {width: 680, height: 740},
+    actions: {
+      start: ShipSheet.start,
+      finish: ShipSheet.finish,
+      day: ShipSheet.day,
+      wind: ShipSheet.wind,
+      weather: ShipSheet.weather
+    },
+    form: {submitOnChange: false, closeOnSubmit: false}
+  };
+  static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, scrollable: [""]}};
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const model = this.actor.system;
+    const ship = {...model.toObject(), autonomy: model.autonomy, effectivePace: model.effectivePace, cargoUsed: model.cargoUsed};
+    return {...context, ship, editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, moraleOptions: {0: "—", 4: "d4", 6: "d6", 8: "d8"}, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
+      dangers: {insegura: "Inseguras", arriscada: "Arriscadas", mortal: "Mortais"},
+      weather: ["Calmaria", "Névoa", "Tempestade", "Correnteza", "Mudança de Vento", "Tempo Limpo"].map(value => ({value, label: value})),
+      autonomyText: this.actor.system.autonomy ?? "—"};
+  }
+
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData);
+    const merged = foundry.utils.mergeObject(this.actor.system.toObject(), data.system ?? {}, {inplace: false});
+    validateShip(merged);
+    return data;
+  }
+
+  static async start() {
+    if (!this.isEditable || !game.user.isGM || this.actor.pack || this.actor.system.incursion) return;
+    await this.actor.update({"system.incursion": true, "system.day": 0, "system.travelled": 0, "system.encounterCounter": 0});
+    this.render();
+  }
+  static async finish() {
+    if (!this.isEditable || !game.user.isGM || this.actor.pack) return;
+    await this.actor.update({"system.incursion": false});
+    this.render();
+  }
+
+  static async wind() {
+    if (!this.isEditable || !game.user.isGM || this.actor.pack) return;
+    const roll = await new Roll("1d6").evaluate();
+    const wind = DIRECTIONS[roll.total - 1];
+    await this.actor.update({"system.wind": wind});
+    await roll.toMessage({flavor: "Vento — " + wind}, {rollMode: "gmroll"});
+    this.render();
+  }
+
+  static async weather() {
+    if (!this.isEditable || !game.user.isGM || this.actor.pack) return;
+    const conditions = ["Calmaria", "Névoa", "Tempestade", "Correnteza", "Mudança de Vento", "Tempo Limpo"];
+    const roll = await new Roll("1d6").evaluate();
+    const condition = conditions[roll.total - 1];
+    const update = {"system.condition": condition};
+    if (condition === "Mudança de Vento") update["system.wind"] = DIRECTIONS[(await new Roll("1d6").evaluate()).total - 1];
+    await this.actor.update(update);
+    await roll.toMessage({flavor: condition + " — consulte as condições marítimas e resolva efeitos imediatos.",}, {rollMode: "gmroll"});
+    this.render();
+  }
+
+  static async day() {
+    if (!this.isEditable || !game.user.isGM || this.actor.pack || this.advancing) return;
+    this.advancing = true;
+    try {
+      const ship = this.actor.system;
+      validateShip(ship);
+      const roll = needsEncounterCheck(ship) ? await new Roll("1d12").evaluate() : null;
+      const distance = Number(this.element.querySelector("[data-day-distance]").value);
+      const result = advanceDay(ship, roll?.total, distance);
+      const encounterTable = result.encounter ? await game.packs.get(ID + ".tabelas").getDocuments() : [];
+      const table = encounterTable.find(t => t.name === (result.encounter === "diurno" ? "Encontros Diurnos" : "Encontros Noturnos"));
+      const draw = table ? await table.roll() : null;
+      await this.actor.update(Object.fromEntries(Object.entries(result.update).map(([key, value]) => ["system." + key, value])));
+      const message = [
+        "Dia " + result.update.day + " — " + result.pace + " hexágonos (" + result.pace * 10 + " km)",
+        "Provisões consumidas: " + result.consumed + "; restantes: " + result.update.provisions,
+        roll ? "Verificação de encontro: " + roll.total + " — " + (result.encounter ?? "nenhum encontro") : "",
+        result.shortage ? "Escassez: aplique fome e sede aos personagens." : "",
+        result.mutinyCheck ? "Capitão: teste CAR CD 15 para evitar motim." : "",
+        ...(draw?.results ?? []).map(r => r.description)
+      ].filter(Boolean);
+      await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor: this.actor}),
+        whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
+        content: message.map(line => "<p>" + line + "</p>").join("")});
+      this.render();
+    } catch (error) {
+      ui.notifications.error(error.message);
+    } finally {
+      this.advancing = false;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# O Senhor dos Afogados — Foundry VTT
+
+Módulo em desenvolvimento para Foundry VTT V14 / Shadowdark RPG 4.1.3.
+
+## Playtest local
+
+1. Encerre o Foundry se estiver aberto e copie `module.json`, `scripts/`, `templates/`, `styles/`, `lang/` e `packs/` para `Data/modules/senhor-dos-afogados/` do seu diretório de dados.
+2. Abra seu mundo de Shadowdark e ative **O Senhor dos Afogados** em Gerenciar módulos.
+3. Abra **Compêndios → O Senhor dos Afogados → Embarcações de Barlavento**.
+4. Importe um modelo para o mundo. Ele poderá ser renomeado e terá sua própria ficha.
+5. Na ficha provisória, preencha a tripulação, provisões, rumo, risco e destino. Salve as alterações.
+6. Inicie uma incursão. Determine o vento e a condição marítima quando necessário. Informe os hexágonos efetivamente percorridos e avance um dia. O relatório é enviado ao Mestre no chat.
+
+Para criar um casco sem partir do catálogo, crie um Ator do tipo Embarcação.
+Compartilhe a ficha usando as permissões do Ator. O Mestre executa as ações de navegação.
+Os dias são abstratos e independentes do relógio global de jogo; a posição do token no mapa deve ser movimentada pelo Mestre.
+
+## Conteúdo e fontes
+
+- 15 modelos de embarcação, catálogo do capítulo 2.
+- 12 diários com os capítulos da edição diagramada de 23/12/2026, preservando o texto extraído para consulta.
+- 8 diários de cenário e Atlas do backup Obsidian, privados para o Mestre.
+- 17 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos. As duas tabelas de encontros usam a edição diagramada; as demais usam o backup Obsidian. Os textos de referência indicam sua origem.
+
+As classes, criaturas, itens, mapas e aventuras ainda estão representados no conteúdo de referência do manuscrito. Sua integração como documentos jogáveis de Shadowdark, cenas e tokens ocorrerá em versões posteriores.
+
+## Regras implementadas
+
+Ritmo efetivo à vela e a remo, vento, calmaria, modificadores de velame, penalidades de avaria e tripulação reduzida, ancoragem, consumo diário, autonomia, carga ocupada por provisões e materiais, escassez e Moral, contador de encontros e sorteio de encontros diurnos/noturnos. O avanço é limitado ao Ritmo efetivo e pode percorrer menos hexágonos.
+
+O Mestre resolve orientação, rotas, perigos de águas rasas, consequências imediatas de tempestades e correntezas, fome/sede de PJs e motins. Reparos, instalações, combate naval e regras sobrenaturais ainda exigem operação manual. As melhorias de velame têm campos próprios; os outros valores da ficha podem ser ajustados manualmente.
+
+## Desenvolvimento
+
+- `scripts/ship-model.mjs` — modelo de dados do subtipo de Ator `senhor-dos-afogados.embarcacao`.
+- `scripts/navigation.mjs` — regras puras de navegação, sem dependência do Foundry.
+- `scripts/ship-sheet.mjs` — ações e integração da ficha com o Foundry.
+- `templates/ship.hbs` e `styles/ship.css` — interface funcional provisória, a ser substituída pela ficha do Figma.
+- `tools/build-content.mjs` — conversor dos backups em documentos LevelDB nativos.
+- `packs/` — compêndios instaláveis.
+
+Execute `npm ci`, `npm run build` e `npm test` na raiz do módulo. Node.js 24 ou posterior.
+O conversor encontra os backups adjacentes mais recentes pelo nome; use variáveis de ambiente `SDA_OBSIDIAN` e `SDA_EDITION` para selecionar outros diretórios de backup com a mesma estrutura.
+A automação de atualização dos compêndios recompila os respectivos documentos de origem; fichas já importadas para a campanha mantêm seu próprio estado.
+
+## Integração do Figma
+
+A ficha definitiva consumirá o mesmo modelo de dados e ações. Para a composição, os grupos disponíveis são:
+Embarcação (CA, Casco, Manobra, Ritmo, Montagens, porte); tripulação (mínimo, capacidade, pessoas vivas, pessoas aptas, marujos, Moral); abastecimento e carga (provisões, materiais, carga, autonomia); navegação (incursão, destino, rumo, vento, condição, perigo, dia e contador de encontros).
+
+## Compêndios
+
+`packs/` não é versionado: contém o texto do livro. É gerado localmente com `npm run build` a partir dos backups.
