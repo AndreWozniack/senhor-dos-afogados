@@ -60,3 +60,12 @@ test("arquivo ausente cita npm run draft", async () => {
 
 test("conteúdo real, se existir, é válido", {skip: !existsSync(real)}, async () =>
   assert.deepEqual(validateContent(await loadContent(real)), []));
+
+test("campo sobrescrito em ficha copiada é validado", () => {
+  const content = fixture();
+  Object.assign(content.criaturas[1], {pv: "9", ataques: [{nome: "pata", vezes: 1, bonus: 0, dano: "1d4", alcance: ["perto"], especial: ""}]});
+  assert.deepEqual(validateContent(content), [
+    'Bicho Copiado: campo "pv" ausente ou inválido',
+    'Bicho Copiado: campo "alcance" ausente ou inválido'
+  ]);
+});

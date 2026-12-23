@@ -41,15 +41,30 @@ const paragraphs = rows => rows.reduce((list, row) => {
   return list;
 }, []);
 
+const RANGE_WORDS = /adjacente|perto|próximo|longe/gi;
+// Vírgula, "ou" e "e" separam ataques quando o que vem depois tem nome e bônus.
+const NEXT_ATTACK = /(?:\s+(?:ou|e)|,)\s+(?=(?:[^()+,-]|-(?!\d))+\s[+-]\d)/;
+const trimPunctuation = s => s.replace(/^[\s,;/]+|[\s,;/]+$/g, "");
+
+// O que houver nos parênteses além de dano e alcance vai para "especial".
+function parseParentheses(text) {
+  const inside = text.replace(/(\d)\s*([+-])\s*(\d)/g, "$1$2$3");
+  const damage = /\d+d\d+(?:[+-]\d+)?|^\d+(?=\s|,|$)/.exec(inside)?.[0] ?? "";
+  const ranges = [...inside.matchAll(RANGE_WORDS)].map(m => RANGE[m[0].toLowerCase()]);
+  const leftover = trimPunctuation(inside.replace(damage, "").replace(RANGE_WORDS, "").replace(/\bcada\b/gi, ""));
+  return {dano: damage, alcance: ranges.length ? [...new Set(ranges)] : ["close"], leftover};
+}
+
 function parseAttacks(text) {
-  return text.trim().replace(/^,|[,.;]$/g, "").split(/\s+(?:ou|e)\s+(?=[^()+-]+\s[+-]\d)/).map(part => {
+  return text.trim().replace(/^,|[,.;]$/g, "").split(NEXT_ATTACK).map(part => {
     const match = /^(?:(\d+)\s+)?(.+?)\s+([+-]\d+)(?:\s*\(([^)]*)\))?(.*)$/.exec(part.trim().replace(/,$/, ""));
     if (!match) return null;
     const [, times, name, bonus, inside = "", rest] = match;
-    const damage = /\d+d\d+(?:[+-]\d+)?/.exec(inside)?.[0] ?? "";
-    const range = /(adjacente|perto|próximo|longe)/i.exec(inside)?.[1].toLowerCase();
-    return {nome: name.trim(), vezes: Number(times ?? 1), bonus: Number(bonus), dano: damage,
-      alcance: [RANGE[range] ?? "close"], especial: rest.replace(/^[\s,]+|[\s,]+$/g, "")};
+    const extra = trimPunctuation(rest);
+    if (/[+-]\d+\s*\(/.test(extra)) return null; // sobrou um ataque que não foi separado
+    const {dano, alcance, leftover} = parseParentheses(inside);
+    return {nome: name.trim(), vezes: Number(times ?? 1), bonus: Number(bonus), dano,
+      alcance, especial: [leftover, extra].filter(Boolean).join("; ")};
   });
 }
 
@@ -174,7 +189,7 @@ export function parseCreatures(sheets) {
   return {criaturas, naoLidos};
 }
 
-export function parseWeapons(sheets) {
+export function parseWeapons(sheets, naoLidos = []) {
   const weapons = [];
   for (const sheet of sheets) {
     for (const rows of regions(sheet, 2)) {
@@ -182,7 +197,12 @@ export function parseWeapons(sheets) {
       if (header < 0) continue;
       for (const row of rows.slice(header + 1)) {
         const match = /^(.+?)\s+(\d+)\s+1?(d\d+)\s+(Adjacente|Perto|Longe)\s+([12])\s+(\d+)$/.exec(row.text);
-        if (!match) break;
+        if (!match) {
+          // Linha com alcance e número no fim ainda é da tabela: avisa e segue.
+          if (!/(Adjacente|Perto|Longe).*\d$/.test(row.text)) break;
+          naoLidos.push({folha: sheet.folha, motivo: "linha de arma não reconhecida: " + row.text});
+          continue;
+        }
         const [, nome, po, dano, range, maos, espacos] = match;
         weapons.push({nome, po: Number(po), dano, alcance: RANGE[range.toLowerCase()], maos: Number(maos),
           espacos: Number(espacos), folha: sheet.folha});

@@ -30,7 +30,7 @@ async function read() {
   const creatures = parseCreatures(sheets);
   if (!creatures.criaturas.length) throw new Error("Nenhuma ficha reconhecida no PDF. Nada foi alterado.");
   return {
-    ...creatures, armas: parseWeapons(sheets), classes: parseTalents(sheets).map(newClass),
+    ...creatures, armas: parseWeapons(sheets, creatures.naoLidos), classes: parseTalents(sheets).map(newClass),
     folhas: sheets.map(sheet => ({folha: sheet.folha, hash: hashSheet(sheet)}))
   };
 }

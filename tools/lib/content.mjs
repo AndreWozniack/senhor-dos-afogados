@@ -40,21 +40,23 @@ export function validateContent({criaturas, itens, classes}) {
   unique([...weapons.map(w => w.nome), ammo.nome], "itens");
   unique(classes.map(c => c.nome), "classes");
 
-  const full = new Set(criaturas.filter(c => c.tipo === "npc" && !c.usaFicha).map(c => c.nome));
+  const full = new Map(criaturas.filter(c => c.tipo === "npc" && !c.usaFicha).map(c => [c.nome, c]));
   for (const c of criaturas) {
     const label = c.nome ?? "criatura sem nome";
     texts(c, label, ["nome"]);
     integers(c, label, ["folha"]);
     check(["npc", "navio"].includes(c.tipo), label, "tipo");
-    if (c.usaFicha) {
-      if (!full.has(c.usaFicha)) errors.push(`${label}: usaFicha aponta para ficha inexistente: ${c.usaFicha}`);
+    if (c.usaFicha && !full.has(c.usaFicha)) {
+      errors.push(`${label}: usaFicha aponta para ficha inexistente: ${c.usaFicha}`);
     } else if (c.tipo === "npc") {
-      integers(c, label, ["ca", "pv", "nivel"]);
-      check(MOVES.includes(c.movimento), label, "movimento");
-      check(ALIGNMENTS.includes(c.alinhamento), label, "alinhamento");
-      ABILITIES.forEach(a => check(Number.isInteger(c.atributos?.[a]), label, `atributos.${a}`));
-      check(Array.isArray(c.ataques), label, "ataques");
-      for (const attack of c.ataques ?? []) {
+      // Vale o resultado da cópia: um campo sobrescrito também é conferido.
+      const merged = {...full.get(c.usaFicha), ...c};
+      integers(merged, label, ["ca", "pv", "nivel"]);
+      check(MOVES.includes(merged.movimento), label, "movimento");
+      check(ALIGNMENTS.includes(merged.alinhamento), label, "alinhamento");
+      ABILITIES.forEach(a => check(Number.isInteger(merged.atributos?.[a]), label, `atributos.${a}`));
+      check(Array.isArray(merged.ataques), label, "ataques");
+      for (const attack of merged.ataques ?? []) {
         texts(attack, label, ["nome"]);
         integers(attack, label, ["vezes", "bonus"]);
         check(Array.isArray(attack.alcance) && attack.alcance.every(r => RANGES.includes(r)), label, "alcance");

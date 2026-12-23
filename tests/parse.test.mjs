@@ -98,3 +98,30 @@ test("palavra partida no hífen volta a ser uma só", () => {
   const [c] = parseCreatures([sheet(5, column(36, rows))]).criaturas;
   assert.equal(c.descricao, "Quem chega perto aproxima-se devagar.");
 });
+
+const attacks = text => parseCreatures([sheet(5, column(36, [[36, "Bicho Arisco", 17], [70, `CA 11, PV 7, ATQ ${text}, MV`],
+  [86, "próximo, FOR +0, DES +0, CON +0,"], [102, "INT +0, SAB +0, CAR +0, AL N, NV 1."]]))]);
+const only = text => attacks(text).criaturas[0].ataques.map(a => [a.nome, a.dano, a.alcance, a.especial]);
+
+test("nada dentro dos parênteses do ataque se perde", () => {
+  assert.deepEqual(only("1 garra +1 (1d4 + 2)"), [["garra", "1d4+2", ["close"], ""]]);
+  assert.deepEqual(only("1 garra +1 (1d4 – 1)"), [["garra", "1d4-1", ["close"], ""]]);
+  assert.deepEqual(only("1 funda +1 (1d6, Perto/Longe)"), [["funda", "1d6", ["near", "far"], ""]]);
+  assert.deepEqual(only("1 garra +1 (1d6 mais lodo)"), [["garra", "1d6", ["close"], "mais lodo"]]);
+  assert.deepEqual(only("1 garra +1 (3)"), [["garra", "3", ["close"], ""]]);
+  assert.deepEqual(only("2 garras +1 (1d10 cada)"), [["garras", "1d10", ["close"], ""]]);
+});
+
+test("ataques separados por vírgula não viram texto especial", () => {
+  assert.deepEqual(only("1 garra +1 (1d4), 1 cauda +2 (1d6)").map(a => a[0]), ["garra", "cauda"]);
+  assert.equal(attacks("1 garra +1 (1d4) depois cauda-longa +2 (1d6)").naoLidos.length, 1);
+});
+
+test("linha de arma que não se lê é relatada e não esconde as seguintes", () => {
+  const rows = [["Arma PO Dano Alcance Mãos Espaços", 670], ["Trombone 4 2d6 Perto 1 1", 690], ["Zarabatana 3 1d4 Perto 1 1", 710]];
+  const naoLidos = [];
+  const weapons = parseWeapons([sheet(1, rows.map(([text, y]) => [36, y, 11, text]))], naoLidos);
+  assert.deepEqual(weapons.map(w => w.nome), ["Zarabatana"]);
+  assert.equal(naoLidos.length, 1);
+  assert.match(naoLidos[0].motivo, /arma não reconhecida: Trombone/);
+});

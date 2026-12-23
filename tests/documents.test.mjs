@@ -98,3 +98,6 @@ test("build com conteúdo inválido falha sem tocar em packs/", async () => {
   assert.match(run.stderr, /repetido/);
   assert.deepEqual(await stamp(), before);
 });
+
+test("tabela de talentos tem o nome que a ficha de classe do sistema procura", () =>
+  assert.match(docs["talentos-tabelas"][0].name, /^Class Talents: Testador$/));

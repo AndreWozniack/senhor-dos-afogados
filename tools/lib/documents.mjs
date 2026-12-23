@@ -84,7 +84,8 @@ export function toDocuments({criaturas, itens, classes}) {
       return {_id: id(`talentos:${c.nome}:${t.de}`), type: "document", documentUuid: uuid("talentos", "Item", doc._id),
         name: t.texto, range: [t.de, t.ate], weight: t.ate - t.de + 1, drawn: false};
     });
-    const table = {_id: id("talentos:" + c.nome), name: "Talentos de classe: " + c.nome, formula: "2d6",
+    const table = {_id: id("talentos:" + c.nome), // A ficha de classe do sistema só lista tabelas com "Class Talents" no nome.
+      name: "Class Talents: " + c.nome, formula: "2d6",
       replacement: true, displayRoll: true, results, ownership: {default: 0}, flags: flags(c.folha)};
     tables.push(table);
     classItems.push(item("classe:" + c.nome, c.nome, "Class", {
