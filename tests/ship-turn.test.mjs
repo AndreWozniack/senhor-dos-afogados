@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cardinal, headingFromStep, headingFromTurn, turnedBox } from "../scripts/ship-turn.mjs";
+import { cardinal, headingFromStep, headingFromTurn, turnedBox, isChart, freeHeading, splitByHeading } from "../scripts/ship-turn.mjs";
 
 const ship = (x, y, width, height) => ({x, y, width, height});
 
@@ -59,4 +59,22 @@ test("o caminho é dividido por rumo, com passos relativos a cada trecho", async
   assert.equal(crooked(1, 2, 90), true);
   assert.equal(crooked(1, 2, 0), false);
   assert.equal(crooked(1, 1, 90), false);
+});
+
+test("mapa de navegação é hexagonal ou em km; combate em metros não", () => {
+  assert.ok(isChart({isHexagonal: true, units: "m"}));
+  assert.ok(isChart({isHexagonal: false, units: "km"}));
+  assert.ok(!isChart({isHexagonal: false, units: "m"}));
+  assert.ok(!isChart({isHexagonal: false, units: ""}));
+  assert.ok(!isChart(undefined));
+});
+
+test("no hexagonal o navio aponta para o ângulo exato do passo", () => {
+  assert.equal(freeHeading(0, -1), 0);
+  assert.equal(freeHeading(1, 0), 90);
+  assert.equal(freeHeading(0, 1), 180);
+  assert.equal(freeHeading(-1, 0), 270);
+  assert.equal(freeHeading(50, -87), 30);
+  assert.equal(freeHeading(0, 0), null);
+  assert.deepEqual(splitByHeading([{x: 0, y: 0}, {x: 100, y: 0}, {x: 150, y: 87}], 0, freeHeading).map(l => l.heading), [90, 150]);
 });

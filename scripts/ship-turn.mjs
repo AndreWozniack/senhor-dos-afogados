@@ -14,6 +14,12 @@ export function headingFromStep(dx, dy, current) {
   return current === vertical ? vertical : horizontal;
 }
 
+/** Rumo exato de um passo, para o grid hexagonal, onde quatro rumos não bastam. */
+export function freeHeading(dx, dy) {
+  if (!dx && !dy) return null;
+  return (Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 450) % 360;
+}
+
 /** Rumo pedido por um giro manual: cada toque na roda vira 90 graus para aquele lado. */
 export function headingFromTurn(from, to) {
   const delta = ((to - from) % 360 + 540) % 360 - 180;
@@ -61,13 +67,13 @@ export function turnedBox(box, from, to, size) {
 export const crooked = (width, height, heading) => width !== height && (width > height) !== (heading % 180 !== 0);
 
 // Divide o caminho em trechos de mesmo rumo; os passos são relativos ao começo do trecho.
-export function splitByHeading(points, heading) {
+export function splitByHeading(points, heading, headingOf = headingFromStep) {
   const legs = [];
   let start;
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1], points[i]];
     if (a.x === b.x && a.y === b.y) continue;
-    heading = headingFromStep(b.x - a.x, b.y - a.y, heading);
+    heading = headingOf(b.x - a.x, b.y - a.y, heading);
     if (legs.at(-1)?.heading !== heading) {
       start = a;
       legs.push({heading, steps: []});
@@ -76,3 +82,6 @@ export function splitByHeading(points, heading) {
   }
   return legs;
 }
+
+// Mapa de navegação: hexágonos, ou escala em quilômetros quando os hexágonos estão só no desenho.
+export const isChart = grid => !!grid && (grid.isHexagonal || /^(km|quil[oô]metro)/i.test(grid.units?.trim() ?? ""));

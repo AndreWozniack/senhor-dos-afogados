@@ -2,7 +2,7 @@ import { ShipModel } from "./ship-model.mjs";
 import { ShipSheet } from "./ship-sheet.mjs";
 import { registerImporter } from "./importer.mjs";
 import { advanceDay, effectivePace, autonomy, needsEncounterCheck } from "./navigation.mjs";
-import { cardinal, crooked, headingFromTurn, splitByHeading, turnedBox } from "./ship-turn.mjs";
+import { cardinal, crooked, freeHeading, isChart, headingFromTurn, splitByHeading, turnedBox } from "./ship-turn.mjs";
 
 const ID = "senhor-dos-afogados";
 const TYPE = ID + ".embarcacao";
@@ -25,15 +25,33 @@ Hooks.once("init", () => {
     hint: "Ao mover ou girar um token de navio, a proa aponta para o rumo e o casco ocupa as casas atrás dela. Use imagens com a proa para cima.",
     scope: "world", config: true, type: Boolean, default: true
   });
+  game.settings.register(ID, "umHexagono", {
+    name: "Embarcações ocupam um hexágono",
+    hint: "No mapa de navegação (grid hexagonal ou escala em km), todo navio ocupa uma casa só, seja qual for o porte. No combate, vale o tamanho do token.",
+    scope: "world", config: true, type: Boolean, default: true, requiresReload: true
+  });
 });
 
 // Navio é a ficha de Embarcação ou qualquer ficha marcada pela âncora no token.
 const isShip = actor => actor?.type === TYPE || !!actor?.getFlag(ID, "navio");
 
-// Quatro rumos só fazem sentido fora do grid hexagonal.
-const turnsByBow = token => isShip(token.actor)
-  && !token.parent?.grid.isHexagonal
-  && game.settings.get(ID, "giroPelaProa");
+const bowFirst = token => isShip(token.actor) && game.settings.get(ID, "giroPelaProa");
+const onHexes = token => !!token.parent?.grid.isHexagonal;
+
+// Quatro rumos só fazem sentido fora do grid hexagonal; nele o navio só gira, sem trocar de casas.
+const turnsByBow = token => bowFirst(token) && !onHexes(token);
+
+const fitsOneHex = token => isShip(token.actor)
+  && isChart(token.parent?.grid)
+  && game.settings.get(ID, "umHexagono");
+
+// Uma casa só, onde estava o centro do navio.
+function oneHex(token) {
+  const {grid} = token.parent;
+  const {x, y} = token.getCenterPoint();
+  const corner = grid.isGridless ? {x: Math.round(x - grid.sizeX / 2), y: Math.round(y - grid.sizeY / 2)} : grid.getTopLeftPoint({x, y});
+  return {...corner, width: 1, height: 1};
+}
 
 function turnShip(token, from, to, changes = {}) {
   const grid = token.parent.grid;
@@ -67,8 +85,12 @@ async function sail(token, legs, constrainOptions) {
     while (legs.length) {
       const {heading, steps} = legs.shift();
       const {width, height, rotation} = token._source;
-      const from = cardinal(rotation);
-      if (from !== heading || crooked(width, height, heading)) {
+      const from = onHexes(token) ? rotation : cardinal(rotation);
+      if (onHexes(token)) {
+        if (from !== heading) await token.update({rotation: heading}, {sdaGiro: true});
+        await settle(token);
+      }
+      else if (from !== heading || crooked(width, height, heading)) {
         await turnShip(token, from, heading);
         await settle(token);
       }
@@ -107,26 +129,38 @@ Hooks.on("renderTokenHUD", (hud, html) => {
 
 // Navio colocado na cena precisa poder girar, mesmo que o protótipo venha travado.
 Hooks.on("preCreateToken", token => {
-  if (turnsByBow(token)) token.updateSource({lockRotation: false});
+  if (bowFirst(token)) token.updateSource({lockRotation: false});
+  if (fitsOneHex(token) && (token.width !== 1 || token.height !== 1)) token.updateSource(oneHex(token));
+});
+
+// Navios que já estavam no mapa com o tamanho de combate.
+Hooks.on("canvasReady", async ({scene}) => {
+  if (!game.user.isActiveGM || !scene) return;
+  const changes = scene.tokens.filter(t => fitsOneHex(t) && (t.width !== 1 || t.height !== 1))
+    .map(t => ({_id: t.id, ...oneHex(t)}));
+  if (changes.length) await scene.updateEmbeddedDocuments("Token", changes, {animate: false});
 });
 
 // A rotação automática do Foundry supõe arte virada para baixo e não gira as casas.
 // Se o passo pede outro rumo, ele é cancelado e refeito depois do giro.
 Hooks.on("preMoveToken", (token, movement) => {
-  if (!turnsByBow(token)) return;
+  if (!bowFirst(token)) return;
   movement.autoRotate = false;
   if (!["keyboard", "dragging"].includes(movement.method) || token.lockRotation) return;
 
+  const hexes = onHexes(token);
   const {width, height, rotation} = token._source;
-  const heading = cardinal(rotation);
-  const legs = splitByHeading([movement.origin, ...movement.passed.waypoints, ...movement.pending.waypoints], heading);
+  const heading = hexes ? rotation : cardinal(rotation);
+  // No hexagonal, as casas intermediárias ziguezagueiam; vale a reta entre os pontos marcados.
+  const waypoints = [...movement.passed.waypoints, ...movement.pending.waypoints].filter(w => !hexes || !w.intermediate);
+  const legs = splitByHeading([movement.origin, ...waypoints], heading, hexes ? freeHeading : undefined);
   if (!legs.length) return;
 
   // Teclas apertadas durante o giro entram na fila.
   const queue = sailing.get(token.uuid);
   if (queue) queue.push(...legs);
   else {
-    if (!crooked(width, height, heading) && legs.every(leg => leg.heading === heading)) return;
+    if ((hexes || !crooked(width, height, heading)) && legs.every(leg => leg.heading === heading)) return;
     sailing.set(token.uuid, legs);
     sail(token, legs, movement.constrainOptions);
   }

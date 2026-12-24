@@ -47,6 +47,8 @@ O Mestre resolve orientação, rotas, perigos de águas rasas, consequências im
 
 No grid quadrado, o token de navio (ficha de Embarcação, ou outra ficha marcada com a âncora no menu do token) aponta a proa para onde anda (teclado ou arrasto) em quatro rumos, e as casas ocupadas viram junto: um navio 1×2 rumo leste ocupa 2×1. Ao virar, a proa fica no lugar e o casco segue atrás. A roda do mouse vira 90° por toque. A imagem precisa ter a proa para cima; o token, o comprimento e a largura do navio (ex.: 1×2). A opção **Embarcações giram pela proa** desliga o comportamento.
 
+No mapa de navegação (grid hexagonal ou escala em km), todo navio ocupa um hexágono só, seja qual for o porte. A opção **Embarcações ocupam um hexágono** desliga isso.
+
 ## Publicar uma versão
 
 1. Mude `version` e `download` em `module.json` (e `version` em `package.json`), faça o commit e o push.
