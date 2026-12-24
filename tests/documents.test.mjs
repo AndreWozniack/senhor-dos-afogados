@@ -62,7 +62,7 @@ test("classe aponta para documentos que existem", () => {
   assert.equal(tail(cls.system.classTalentTable), docs["talentos-tabelas"][0]._id);
   assert.deepEqual(cls.system.weapons, [
     "Compendium.shadowdark.gear.Item.C3mc5OlKPSJNMrng",
-    "Compendium.senhor-dos-afogados.armas.Item." + docs.armas[0]._id
+    "Compendium.world.sda-armas.Item." + docs.armas[0]._id
   ]);
   assert.deepEqual(cls.system.titles[0], {from: 1, to: 2, lawful: "Aprendiz", chaotic: "Intrometido", neutral: "Curioso"});
 });
@@ -82,13 +82,13 @@ test("texto do conteúdo é escapado", () => {
   assert.equal(toDocuments(content).criaturas[0].system.notes, "<p>Um &lt;script&gt; &amp; outro.</p><p>Segundo parágrafo.</p>");
 });
 
-test("build com conteúdo inválido falha sem tocar em packs/", async () => {
+test("build com conteúdo inválido falha sem tocar em dist/", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sda-"));
   const bad = fixture();
   bad.criaturas.push(structuredClone(bad.criaturas[0]));
   for (const [name, data] of Object.entries(bad)) await writeFile(join(dir, name + ".json"), JSON.stringify(data));
   const stamp = async () => {
-    const packs = join(root, "packs");
+    const packs = join(root, "dist");
     const files = await readdir(packs, {recursive: true}).catch(() => []);
     return Promise.all(files.sort().map(async f => f + ":" + (await stat(join(packs, f))).mtimeMs));
   };

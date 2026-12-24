@@ -1,4 +1,5 @@
 import { advanceDay, DIRECTIONS, needsEncounterCheck, validateShip } from "./navigation.mjs";
+import { FIELDS, place } from "./ship-layout.mjs";
 
 const ID = "senhor-dos-afogados";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -7,7 +8,8 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["sda-ship"],
-    position: {width: 680, height: 740},
+    position: {width: 1000, height: 830},
+    window: {resizable: true},
     actions: {
       start: ShipSheet.start,
       finish: ShipSheet.finish,
@@ -15,18 +17,40 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       wind: ShipSheet.wind,
       weather: ShipSheet.weather
     },
-    form: {submitOnChange: false, closeOnSubmit: false}
+    form: {submitOnChange: true, closeOnSubmit: false}
   };
+  static TABS = {primary: {initial: "ficha", tabs: [
+    {id: "ficha", label: "Ficha"},
+    {id: "navegacao", label: "Navegação"}
+  ]}};
   static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, scrollable: [""]}};
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const model = this.actor.system;
     const ship = {...model.toObject(), autonomy: model.autonomy, effectivePace: model.effectivePace, cargoUsed: model.cargoUsed};
-    return {...context, ship, editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, moraleOptions: {0: "—", 4: "d4", 6: "d6", 8: "d8"}, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
+    const rowing = model.propulsion === "remo";
+    const selects = {
+      sizes: ["Menor", "Médio", "Grande", "Colossal"].map(value => [value, value]),
+      morales: [[0, "—"], [4, "d4"], [6, "d6"], [8, "d8"]]
+    };
+    const paper = FIELDS.map(field => {
+      // O quadro "Ritmo" mostra o da propulsão em uso; o outro fica na aba Navegação.
+      const name = field.name === "pace" ? `system.${rowing ? "rowPace" : "sailPace"}` : field.name;
+      const value = name === "autonomy" ? model.autonomy ?? "—"
+        : name === "name" ? this.actor.name : foundry.utils.getProperty(ship, name.slice("system.".length));
+      return {...field, name, value: value ?? "", style: place(field), [field.type]: true,
+        choices: selects[field.options]?.map(([key, label]) => ({key, label, selected: key === value}))};
+    });
+    return {...context, ship, paper, rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
       dangers: {insegura: "Inseguras", arriscada: "Arriscadas", mortal: "Mortais"},
       weather: ["Calmaria", "Névoa", "Tempestade", "Correnteza", "Mudança de Vento", "Tempo Limpo"].map(value => ({value, label: value})),
       autonomyText: this.actor.system.autonomy ?? "—"};
+  }
+
+  // Campos sem nome (hexágonos do dia) não são dados da ficha: não salvam nem redesenham.
+  _onChangeForm(formConfig, event) {
+    if (event.target.name) super._onChangeForm(formConfig, event);
   }
 
   _processFormData(event, form, formData) {

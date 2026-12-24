@@ -1,11 +1,11 @@
-import { readdir, readFile, mkdir, writeFile, rm } from "node:fs/promises";
-import { resolve, join, basename } from "node:path";
-import { execFileSync } from "node:child_process";
+import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
 import showdown from "showdown";
 import { id } from "./lib/ids.mjs";
 import { loadContent, validateContent } from "./lib/content.mjs";
 import { toDocuments } from "./lib/documents.mjs";
 import { tableDocuments } from "./lib/tables.mjs";
+import { contentFiles } from "./lib/packs.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 // O conteúdo revisado é conferido antes de qualquer escrita.
@@ -73,19 +73,10 @@ const ships = catalog.map(([name, ac, hull, maneuver, pace, crew, cargo, mounts,
   };
 });
 
-for (const [name, docs] of Object.entries({embarcacoes: ships, regras: journals, atlas, tabelas: tableDocuments(content.tabelas), ...toDocuments(content)})) {
-  const input = join(root, ".build", name);
-  await rm(input, {recursive: true, force: true});
-  await mkdir(input, {recursive: true});
-  const collection = {embarcacoes: "actors", regras: "journal", atlas: "journal", tabelas: "tables",
-    criaturas: "actors", armas: "items", classes: "items", talentos: "items", "talentos-tabelas": "tables"}[name];
-  for (const doc of docs) {
-    const keyed = {...doc, _key: "!" + collection + "!" + doc._id};
-    for (const embedded of ["pages", "results", "items"]) {
-      if (doc[embedded]) keyed[embedded] = doc[embedded].map(child => ({...child, _key: "!" + collection + "." + embedded + "!" + doc._id + "." + child._id}));
-    }
-    await writeFile(join(input, doc._id + ".json"), JSON.stringify(keyed, null, 2));
-  }
-  execFileSync(join(root, "node_modules", ".bin", "fvtt"), ["package", "pack", name, "--in", input, "--out", join(root, "packs")], {stdio: "inherit"});
-  console.log(name + ": " + docs.length + " documentos");
+const files = contentFiles({embarcacoes: ships, regras: journals, atlas, tabelas: tableDocuments(content.tabelas), ...toDocuments(content)},
+  new Date().toISOString().slice(0, 10));
+await mkdir(join(root, "dist"), {recursive: true});
+for (const [name, file] of Object.entries(files)) {
+  await writeFile(join(root, "dist", name), JSON.stringify(file));
+  console.log(`dist/${name}: ` + file.packs.map(p => `${p.name} ${p.documents.length}`).join(", "));
 }

@@ -2,5 +2,7 @@ node_modules/
 .build/
 .DS_Store
 packs/
+dist/
 content/
 .superpowers/
+.deploy.env

@@ -1,6 +1,32 @@
-.sda-ship .sda-ship-body { padding: 0.5rem; overflow: auto; }
+.sda-ship .window-content { padding: 0; }
+.sda-ship .sda-ship-body { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0.5rem; overflow: auto; }
+.sda-ship .sheet-tabs { flex: 0 0 auto; margin-bottom: .5rem; }
 .sda-ship .sda-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
 .sda-ship .sda-grid label { display: flex; flex-direction: column; gap: .25rem; }
 .sda-ship .sda-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .sda-ship .sda-actions button { flex: 1 1 auto; }
 .sda-ship fieldset { margin-bottom: .5rem; }
+.sda-ship fieldset.sda-bare { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* A folha: papel sempre branco, mesmo no tema escuro, com os campos sobre o desenho. */
+.sda-ship .sda-paper {
+  position: relative; width: 100%; aspect-ratio: 1079 / 763; container-type: inline-size;
+  background: #fff url("../assets/ficha-embarcacao.svg") center / 100% 100% no-repeat;
+  color: #000; font-family: "OldNewspaperTypes", Georgia, serif;
+}
+.sda-ship .sda-paper :is(input, select, textarea, .sda-output) {
+  position: absolute; box-sizing: border-box; margin: 0; padding: 0 .2em; min-width: 0; min-height: 0;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: 0;
+  color: #000; font-family: inherit; line-height: 1.2; text-align: left;
+}
+.sda-ship .sda-paper :is(input, select, textarea):is(:hover, :focus) { background: rgb(0 0 0 / 7%); }
+.sda-ship .sda-paper :is(input, select, textarea):focus-visible { outline: 1px solid #000; }
+.sda-ship .sda-paper .sda-center, .sda-ship .sda-paper .sda-output { text-align: center; }
+.sda-ship .sda-paper input[type="number"] { appearance: textfield; }
+.sda-ship .sda-paper input::-webkit-inner-spin-button { display: none; }
+.sda-ship .sda-paper select { appearance: none; cursor: pointer; }
+.sda-ship .sda-paper option { background: #fff; color: #000; }
+.sda-ship .sda-paper textarea { resize: none; overflow: auto; }
+.sda-ship .sda-paper input[type="checkbox"] { appearance: none; padding: 0; cursor: pointer; }
+.sda-ship .sda-paper input[type="checkbox"]:checked { background: #000; }
+.sda-ship .sda-paper input[type="checkbox"]::before, .sda-ship .sda-paper input[type="checkbox"]::after { content: none; }

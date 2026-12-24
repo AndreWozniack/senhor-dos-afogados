@@ -1,15 +1,27 @@
 # O Senhor dos Afogados — Foundry VTT
 
-Módulo em desenvolvimento para Foundry VTT V14 / Shadowdark RPG 4.1.3.
+Módulo para Foundry VTT V14 / Shadowdark RPG 4.1.3: ficha de embarcação, navegação e navios que viram pela proa.
+O conteúdo do suplemento (classes, armas, criaturas, tabelas e texto) vem num arquivo à parte, entregue com ele.
 
-## Playtest local
+O Senhor dos Afogados is an independent product published under the Shadowdark RPG Third-Party License and is not affiliated with The Arcane Library, LLC. Shadowdark RPG © 2023 The Arcane Library, LLC.
 
-1. Encerre o Foundry se estiver aberto e copie `module.json`, `scripts/`, `templates/`, `styles/`, `lang/` e `packs/` para `Data/modules/senhor-dos-afogados/` do seu diretório de dados.
+## Instalar
+
+1. No Setup do Foundry: **Add-on Modules → Install Module**. Cole em **Manifest URL**:
+   `https://github.com/AndreWozniack/senhor-dos-afogados/releases/latest/download/module.json`
 2. Abra seu mundo de Shadowdark e ative **O Senhor dos Afogados** em Gerenciar módulos.
-3. Abra **Compêndios → O Senhor dos Afogados → Embarcações de Barlavento**.
-4. Importe um modelo para o mundo. Ele poderá ser renomeado e terá sua própria ficha.
-5. Na ficha provisória, preencha a tripulação, provisões, rumo, risco e destino. Salve as alterações.
-6. Inicie uma incursão. Determine o vento e a condição marítima quando necessário. Informe os hexágonos efetivamente percorridos e avance um dia. O relatório é enviado ao Mestre no chat.
+3. Em **Configurações → O Senhor dos Afogados → Importar conteúdo**, escolha o `conteudo.json` que veio com o suplemento.
+   Os compêndios são criados nesse mundo; repita em cada mundo que for usar.
+
+O módulo se atualiza pelo botão Update do Setup. Quando sair um `conteudo.json` novo, importe de novo: os registros
+anteriores são trocados, o que você acrescentou aos compêndios fica, e as fichas já levadas para o mundo não mudam.
+
+## Usar
+
+1. Abra **Compêndios → O Senhor dos Afogados → Embarcações de Barlavento**.
+2. Importe um modelo para o mundo. Ele poderá ser renomeado e terá sua própria ficha.
+3. Na aba **Ficha**, preencha tripulação, provisões, artilharia, postos e porão; na aba **Navegação**, rumo, risco e destino. Cada campo salva sozinho.
+4. Inicie uma incursão. Determine o vento e a condição marítima quando necessário. Informe os hexágonos efetivamente percorridos e avance um dia. O relatório é enviado ao Mestre no chat.
 
 Para criar um casco sem partir do catálogo, crie um Ator do tipo Embarcação.
 Compartilhe a ficha usando as permissões do Ator. O Mestre executa as ações de navegação.
@@ -33,22 +45,34 @@ Ritmo efetivo à vela e a remo, vento, calmaria, modificadores de velame, penali
 
 O Mestre resolve orientação, rotas, perigos de águas rasas, consequências imediatas de tempestades e correntezas, fome/sede de PJs e motins. Reparos, instalações, combate naval e regras sobrenaturais ainda exigem operação manual. As melhorias de velame têm campos próprios; os outros valores da ficha podem ser ajustados manualmente.
 
+No grid quadrado, o token de navio (ficha de Embarcação, ou outra ficha marcada com a âncora no menu do token) aponta a proa para onde anda (teclado ou arrasto) em quatro rumos, e as casas ocupadas viram junto: um navio 1×2 rumo leste ocupa 2×1. Ao virar, a proa fica no lugar e o casco segue atrás. A roda do mouse vira 90° por toque. A imagem precisa ter a proa para cima; o token, o comprimento e a largura do navio (ex.: 1×2). A opção **Embarcações giram pela proa** desliga o comportamento.
+
+## Publicar uma versão
+
+1. Mude `version` e `download` em `module.json` (e `version` em `package.json`), faça o commit e o push.
+2. `npm run release` roda os testes e publica a release. Os mestres recebem pelo botão Update.
+
+`npm run release -- --so-zip` só gera `dist/module.zip`, para conferir.
+
+Para testar no servidor antes de publicar, na rede de casa: `npm run deploy` envia o código (depois, F5);
+`npm run deploy -- --completo` envia também `module.json` e reinicia o Foundry. O endereço vem de `SDA_HOST=usuario@endereco`, no ambiente ou em `.deploy.env`.
+
 ## Desenvolvimento
 
+- `scripts/ship-turn.mjs` — rumos e casas do giro pela proa, sem dependência do Foundry.
 - `scripts/ship-model.mjs` — modelo de dados do subtipo de Ator `senhor-dos-afogados.embarcacao`.
 - `scripts/navigation.mjs` — regras puras de navegação, sem dependência do Foundry.
 - `scripts/ship-sheet.mjs` — ações e integração da ficha com o Foundry.
-- `templates/ship.hbs` e `styles/ship.css` — interface funcional provisória, a ser substituída pela ficha do Figma.
-- `tools/build-content.mjs` — conversor dos backups em documentos LevelDB nativos.
-- `packs/` — compêndios instaláveis.
+- `templates/ship.hbs` e `styles/ship.css` — ficha da embarcação: o desenho em `assets/ficha-embarcacao.svg` com os campos por cima, nas posições de `scripts/ship-layout.mjs`.
+- `scripts/importer.mjs` e `scripts/content-file.mjs` — importação e formato do arquivo de conteúdo.
+- `tools/build-content.mjs` — converte os backups e `content/` nos arquivos de conteúdo em `dist/`.
 
 Execute `npm ci`, `npm run build` e `npm test` na raiz do módulo. Node.js 24 ou posterior.
 O conversor encontra os backups adjacentes mais recentes pelo nome; use variáveis de ambiente `SDA_OBSIDIAN` e `SDA_EDITION` para selecionar outros diretórios de backup com a mesma estrutura.
-A automação de atualização dos compêndios recompila os respectivos documentos de origem; fichas já importadas para a campanha mantêm seu próprio estado.
 
 ## Classes, armas e criaturas
 
-Os dados revisados ficam em `content/` (fora deste repositório) e viram compêndios no `npm run build`.
+Os dados revisados ficam em `content/` (fora deste repositório) e vão para `dist/conteudo.json` no `npm run build`.
 Com `SDA_PDF` apontando para o PDF da edição (requer `pdftotext`, do poppler):
 
 1. `npm run draft` acrescenta a `content/` o que ainda não existe. Nada já revisado é alterado.
@@ -59,11 +83,21 @@ Com `SDA_PDF` apontando para o PDF da edição (requer `pdftotext`, do poppler):
 Marque com `"manual": true` o que o extrator não lê (folhas em imagem), com `"ignorar": ["campo"]` uma
 diferença intencional e com `"chave"` o nome impresso quando o nome revisado for outro.
 
-## Integração do Figma
+## Ficha de embarcação
 
-A ficha definitiva consumirá o mesmo modelo de dados e ações. Para a composição, os grupos disponíveis são:
-Embarcação (CA, Casco, Manobra, Ritmo, Montagens, porte); tripulação (mínimo, capacidade, pessoas vivas, pessoas aptas, marujos, Moral); abastecimento e carga (provisões, materiais, carga, autonomia); navegação (incursão, destino, rumo, vento, condição, perigo, dia e contador de encontros).
+O desenho (`assets/ficha-embarcacao.svg`) foi gerado do PDF da ficha, com as letras em curvas:
 
-## Compêndios
+    pdftocairo -svg "Ficha de Embarcacao.pdf" assets/ficha-embarcacao.svg
 
-`packs/` não é versionado: contém o texto do livro. É gerado localmente com `npm run build` a partir dos backups.
+Se o desenho mudar de lugar algum quadro ou linha, ajuste as medidas em `scripts/ship-layout.mjs`. O que não está no desenho (propulsão, velame, tripulação apta, capacidade de carga e navegação) fica na aba **Navegação**.
+
+## Vistas de cima
+
+`assets/topo/*.svg` são os tokens dos navios vistos de cima, proa para cima, desenhados por `node tools/draw-topo.mjs`.
+
+## Arquivos de conteúdo
+
+`npm run build` gera, fora do repositório:
+
+- `dist/conteudo.json`: vai com o suplemento.
+- `dist/conteudo-mestre.json`: notas pessoais do autor (Obsidian). Não distribuir.

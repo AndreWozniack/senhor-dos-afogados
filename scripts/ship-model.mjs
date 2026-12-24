@@ -6,7 +6,13 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
     const number = (initial = 0, min = 0) => new NumberField({initial, min, integer: true, nullable: false});
     // Com "choices", o Foundry recusa texto vazio a menos que "blank" seja declarado.
     const choice = (initial, choices) => new StringField({initial, choices, nullable: false, blank: choices.includes("")});
+    const lines = () => new foundry.data.fields.ArrayField(new StringField());
     return {
+      // Campos escritos à mão na ficha: não entram em nenhuma conta.
+      fame: number(), reputation: new StringField(), captain: new StringField(), helmsman: new StringField(),
+      gunner: new StringField(), boatswain: new StringField(), lookout: new StringField(), songs: lines(),
+      artillery: lines(), improvements: lines(), specialization: new StringField(), specialMaterial: new StringField(),
+      pirateGoods: lines(), gold: number(), silver: number(), copper: number(), hold: lines(), freeCargo: new StringField(),
       model: new StringField({initial: "Chalupa"}),
       size: choice("Menor", ["Menor", "Médio", "Grande", "Colossal"]),
       ac: number(12), hull: number(30), hullMax: number(30), maneuver: number(1, -99),

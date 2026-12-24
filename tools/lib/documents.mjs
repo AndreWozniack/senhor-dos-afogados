@@ -1,9 +1,10 @@
 // Converte os registros de content/ em documentos do Foundry/Shadowdark.
 import { id } from "./ids.mjs";
 import { SYSTEM_GEAR } from "./content.mjs";
+import { packName } from "../../scripts/content-file.mjs";
 
 const MODULE = "senhor-dos-afogados";
-const uuid = (pack, type, docId) => `Compendium.${MODULE}.${pack}.${type}.${docId}`;
+const uuid = (pack, type, docId) => `Compendium.world.${packName(pack)}.${type}.${docId}`;
 const escape = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const html = s => String(s ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escape(p)}</p>`).join("");
 export const slug = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
