@@ -127,6 +127,15 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   html.querySelector(".col.left")?.append(button);
 });
 
+// A iniciativa rolada no rastreador de combate vai para a ficha do navio.
+Hooks.on("updateCombatant", (combatant, changes) => {
+  const ship = combatant.actor;
+  if (!game.user.isActiveGM || ship?.type !== TYPE || !Number.isInteger(changes.initiative)) return;
+  // No sentido horário, o Shadowdark troca o resultado pela posição na fila.
+  if (game.settings.get("shadowdark", "useClockwiseInitiative")) return;
+  ship.update({"system.initiative": changes.initiative});
+});
+
 // Navio colocado na cena precisa poder girar, mesmo que o protótipo venha travado.
 Hooks.on("preCreateToken", token => {
   if (bowFirst(token)) token.updateSource({lockRotation: false});

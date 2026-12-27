@@ -1,0 +1,14 @@
+{{!-- Campo sobre o desenho. Os da ficha de combate têm "key" em vez de "name": o formulário não os lê. --}}
+{{#if select}}
+  <select {{#if key}}id="{{id}}" data-combat="{{key}}"{{else}}name="{{name}}"{{/if}} aria-label="{{label}}" style="{{style}}" {{#if center}}class="sda-center"{{/if}} {{#if (eq options "morales")}}data-dtype="Number"{{/if}}>
+    {{#each choices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+  </select>
+{{else if checkbox}}
+  <input type="checkbox" {{#if key}}id="{{id}}" data-combat="{{key}}"{{else}}name="{{name}}"{{/if}} aria-label="{{label}}" title="{{label}}" style="{{style}}" {{checked value}} {{#if disabled}}disabled{{/if}}>
+{{else if area}}
+  <textarea {{#if key}}id="{{id}}" data-combat="{{key}}"{{else}}name="{{name}}"{{/if}} aria-label="{{label}}" title="{{label}}" style="{{style}}">{{value}}</textarea>
+{{else if output}}
+  <span class="sda-output" title="{{label}}" style="{{style}}">{{value}}</span>
+{{else}}
+  <input type="{{type}}" {{#if key}}id="{{id}}" data-combat="{{key}}"{{else}}name="{{name}}"{{/if}} value="{{value}}" aria-label="{{label}}" title="{{label}}" style="{{style}}" {{#if center}}class="sda-center"{{/if}}>
+{{/if}}

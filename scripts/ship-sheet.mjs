@@ -1,5 +1,7 @@
 import { advanceDay, DIRECTIONS, needsEncounterCheck, validateShip } from "./navigation.mjs";
-import { FIELDS, fit, place } from "./ship-layout.mjs";
+import { FIELDS, present } from "./ship-layout.mjs";
+import { battery, combatChange, freshCombat } from "./naval-combat.mjs";
+import { NAVAL_FIELDS, NAVAL_PAGE } from "./naval-layout.mjs";
 
 const ID = "senhor-dos-afogados";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -11,6 +13,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     position: {width: 1000, height: 830},
     window: {resizable: true},
     actions: {
+      newCombat: ShipSheet.newCombat,
       start: ShipSheet.start,
       finish: ShipSheet.finish,
       day: ShipSheet.day,
@@ -21,36 +24,78 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   };
   static TABS = {primary: {initial: "ficha", tabs: [
     {id: "ficha", label: "Ficha"},
+    {id: "combate", label: "Combate"},
     {id: "navegacao", label: "Navegação"}
   ]}};
-  static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, scrollable: [""]}};
+  static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, templates: [`modules/${ID}/templates/field.hbs`], scrollable: [""]}};
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const model = this.actor.system;
     const ship = {...model.toObject(), autonomy: model.autonomy, effectivePace: model.effectivePace, cargoUsed: model.cargoUsed};
     const rowing = model.propulsion === "remo";
-    const selects = {
-      sizes: ["Menor", "Médio", "Grande", "Colossal"].map(value => [value, value]),
-      morales: [[0, "—"], [4, "d4"], [6, "d6"], [8, "d8"]]
-    };
     const paper = FIELDS.map(field => {
       // O quadro "Ritmo" mostra o da propulsão em uso; o outro fica na aba Navegação.
       const name = field.name === "pace" ? `system.${rowing ? "rowPace" : "sailPace"}` : field.name;
       const value = name === "autonomy" ? model.autonomy ?? "—"
         : name === "name" ? this.actor.name : foundry.utils.getProperty(ship, name.slice("system.".length));
-      return {...field, name, value: value ?? "", style: place({...field, size: fit(field, value)}), [field.type]: true,
-        choices: selects[field.options]?.map(([key, label]) => ({key, label, selected: key === value}))};
+      return present({...field, name}, value);
     });
-    return {...context, ship, paper, rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
+    return {...context, ship, paper, naval: this.#navalFields(model, rowing), rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
       dangers: {insegura: "Inseguras", arriscada: "Arriscadas", mortal: "Mortais"},
       weather: ["Calmaria", "Névoa", "Tempestade", "Correnteza", "Mudança de Vento", "Tempo Limpo"].map(value => ({value, label: value})),
       autonomyText: this.actor.system.autonomy ?? "—"};
   }
 
+  // A ficha de combate mostra os mesmos dados da ficha do navio, mais os que só valem na luta.
+  #navalFields(ship, rowing) {
+    const sides = [0, 1, 2, 3].map(side => battery(ship, side));
+    const special = {
+      name: () => this.actor.name,
+      pace: () => rowing ? ship.rowPace : ship.sailPace,
+      // Sem gente apta anotada, a conta daria sempre zero.
+      effectivePace: () => ship.operational && ship.effectivePace !== special.pace() ? `real ${ship.effectivePace}` : "",
+      weapon: side => sides[side].weapon,
+      damage: side => sides[side].damage,
+      range: side => sides[side].range,
+      loaded: side => sides[side].loaded,
+      boarding: goal => ship.boarding === goal,
+      success: count => ship.successes >= count
+    };
+    return NAVAL_FIELDS.map(field => {
+      const [name, index] = field.key.split(".");
+      const side = name === "loaded" ? sides[index] : null;
+      return present({...field, id: `${this.id}-${field.key.replace(".", "-")}`,
+        disabled: side && (!side.armed || !side.reloads),
+        label: side?.armed && !side.reloads ? `${field.label} (balista dispensa recarga)` : field.label
+      }, special[name] ? special[name](index) : ship[name], NAVAL_PAGE);
+    });
+  }
+
+  async #changeCombat({dataset: {combat: key}, type, checked, value}) {
+    const ship = this.actor.system;
+    let content = type === "checkbox" ? checked : value;
+    if (type === "number") content = value === "" ? (key === "initiative" ? null : 0) : Number(value);
+    if (key === "morale") content = Number(value);
+    try {
+      if (key === "name") {
+        if (value.trim()) await this.actor.update({name: value.trim()});
+      } else {
+        const change = key === "pace" ? {[ship.propulsion === "remo" ? "rowPace" : "sailPace"]: content} : combatChange(ship, key, content);
+        validateShip({...ship.toObject(), ...change});
+        await this.actor.update({system: change});
+      }
+    } catch (error) {
+      ui.notifications.error(error.message);
+    }
+    // Também quando nada mudou: o campo volta ao valor guardado.
+    this.render();
+  }
+
   // Campos sem nome (hexágonos do dia) não são dados da ficha: não salvam nem redesenham.
   _onChangeForm(formConfig, event) {
-    if (event.target.name) super._onChangeForm(formConfig, event);
+    if (event.target.dataset.combat) this.#changeCombat(event.target);
+    else if (event.target.name) super._onChangeForm(formConfig, event);
   }
 
   _processFormData(event, form, formData) {
@@ -58,6 +103,10 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const merged = foundry.utils.mergeObject(this.actor.system.toObject(), data.system ?? {}, {inplace: false});
     validateShip(merged);
     return data;
+  }
+
+  static async newCombat() {
+    if (this.isEditable) await this.actor.update({system: freshCombat()});
   }
 
   static async start() {

@@ -9,20 +9,19 @@
     <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
       <div class="sda-paper">
         {{#each paper}}
-          {{#if select}}
-            <select name="{{name}}" aria-label="{{label}}" style="{{style}}" {{#if center}}class="sda-center"{{/if}} {{#if (eq options "morales")}}data-dtype="Number"{{/if}}>
-              {{#each choices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-            </select>
-          {{else if checkbox}}
-            <input type="checkbox" name="{{name}}" aria-label="{{label}}" style="{{style}}" {{checked value}}>
-          {{else if area}}
-            <textarea name="{{name}}" aria-label="{{label}}" title="{{label}}" style="{{style}}">{{value}}</textarea>
-          {{else if output}}
-            <span class="sda-output" title="{{label}}" style="{{style}}">{{value}}</span>
-          {{else}}
-            <input type="{{type}}" name="{{name}}" value="{{value}}" aria-label="{{label}}" title="{{label}}" style="{{style}}" {{#if center}}class="sda-center"{{/if}}>
-          {{/if}}
+          {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
         {{/each}}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="tab {{tabs.combate.cssClass}}" data-group="primary" data-tab="combate">
+    <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
+      <div class="sda-paper sda-naval">
+        {{#each naval}}
+          {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
+        {{/each}}
+        {{#if editable}}<button type="button" data-action="newCombat" title="Zera iniciativa, Moral usada e abordagem, e recarrega as baterias. Casco, Avaria e baixas ficam.">Novo combate</button>{{/if}}
       </div>
     </fieldset>
   </section>

@@ -14,6 +14,13 @@
   background: #fff url("../assets/ficha-embarcacao.svg") center / 100% 100% no-repeat;
   color: #000; font-family: "OldNewspaperTypes", Georgia, serif;
 }
+/* Ficha de combate: o quadro de uma embarcação, mais alto que largo. */
+.sda-ship .sda-naval { max-width: 36.5rem; margin: 0 auto; aspect-ratio: 278 / 332; background-image: url("../assets/ficha-combate-naval.svg"); }
+.sda-ship .sda-naval button {
+  position: absolute; left: 66%; top: 1.6%; width: 29%; height: 5%; min-height: 0; padding: 0;
+  background: #fff; border: 1px solid #000; border-radius: 0; color: #000; font: inherit; font-size: 2.9cqw;
+}
+.sda-ship .sda-naval button:is(:hover, :focus-visible) { background: #000; color: #fff; box-shadow: none; }
 .sda-ship .sda-paper :is(input, select, textarea, .sda-output) {
   position: absolute; box-sizing: border-box; margin: 0; padding: 0 .2em; min-width: 0; min-height: 0;
   background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: 0;

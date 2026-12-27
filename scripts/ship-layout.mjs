@@ -74,12 +74,20 @@ export const FIELDS = [
 ];
 
 const percent = value => `${Math.round(value * 100000) / 1000}%`;
-const scaled = value => `${Math.round(value / PAGE.w * 100000) / 1000}cqw`;
+const scaled = (value, page) => `${Math.round(value / page.w * 100000) / 1000}cqw`;
 // Texto mais comprido que o campo encolhe até a metade antes de ser cortado (letra média: 0,58 do corpo).
 export const fit = ({type, w, size}, value) => ["text", "number"].includes(type) && value
   ? Math.min(size, Math.max(size / 2, (w - 4) / (String(value).length * 0.58))) : size;
-export const place = ({x, y, w, h, size, leading}) => [
-  `left:${percent(x / PAGE.w)}`, `top:${percent(y / PAGE.h)}`,
-  `width:${percent(w / PAGE.w)}`, `height:${percent(h / PAGE.h)}`,
-  `font-size:${scaled(size)}`, ...(leading ? [`line-height:${scaled(leading)}`] : [])
+export const place = ({x, y, w, h, size, leading}, page = PAGE) => [
+  `left:${percent((x - (page.x ?? 0)) / page.w)}`, `top:${percent((y - (page.y ?? 0)) / page.h)}`,
+  `width:${percent(w / page.w)}`, `height:${percent(h / page.h)}`,
+  `font-size:${scaled(size, page)}`, ...(leading ? [`line-height:${scaled(leading, page)}`] : [])
 ].join(";");
+
+const SELECTS = {
+  sizes: ["Menor", "Médio", "Grande", "Colossal"].map(value => [value, value]),
+  morales: [[0, "—"], [4, "d4"], [6, "d6"], [8, "d8"]]
+};
+// O campo pronto para templates/field.hbs.
+export const present = (field, value, page) => ({...field, value: value ?? "", style: place({...field, size: fit(field, value)}, page), [field.type]: true,
+  choices: SELECTS[field.options]?.map(([key, label]) => ({key, label, selected: key === value}))});

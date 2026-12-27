@@ -28,6 +28,22 @@ test("todo campo desenhado na ficha existe no modelo e cabe na folha", async () 
   assert.match(place(FIELDS[0]), /^left:[\d.]+%;top:[\d.]+%;width:[\d.]+%;height:[\d.]+%;font-size:[\d.]+cqw$/);
 });
 
+test("iniciativa do navio é 1d20 + Manobra, e não o número guardado na ficha", () => {
+  const formula = maneuver => {
+    const data = {initiative: 15};
+    ShipModel.prototype._modifyRollData.call({maneuver}, data);
+    return data.initiative;
+  };
+  assert.deepEqual([3, 0, -1].map(formula), ["1d20 + 3", "1d20 + 0", "1d20 - 1"]);
+});
+
+test("todo campo da ficha de combate existe no modelo", async () => {
+  const {NAVAL_FIELDS} = await import("../scripts/naval-layout.mjs");
+  const translated = ["name", "pace", "effectivePace", "weapon", "damage", "range", "success"];
+  const schema = ShipModel.defineSchema();
+  assert.deepEqual(NAVAL_FIELDS.map(f => f.key.split(".")[0]).filter(key => !(key in schema) && !translated.includes(key)), []);
+});
+
 test("nenhum campo da folha se repete na aba Navegação: nome repetido viraria lista ao salvar", async () => {
   const {FIELDS} = await import("../scripts/ship-layout.mjs");
   const template = await readFile(new URL("../templates/ship.hbs", import.meta.url), "utf8");

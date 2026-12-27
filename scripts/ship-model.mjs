@@ -26,6 +26,12 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
       danger: choice("insegura", ["insegura", "arriscada", "mortal"]),
       anchored: new BooleanField(), safeHaven: new BooleanField(), incursion: new BooleanField(),
       day: number(), encounterCounter: number(), travelled: number(),
+      // Ficha de combate naval (scripts/naval-combat.mjs).
+      initiative: new NumberField({initial: null, integer: true, nullable: true}), moraleUsed: new BooleanField(), gunnerDex: number(0, -99),
+      gunsDamage: lines(), gunsRange: lines(),
+      loaded: new foundry.data.fields.ArrayField(new BooleanField({initial: true}), {initial: () => [true, true, true, true]}),
+      boarding: choice("", ["", "saquear", "conquistar", "defender"]),
+      successes: new NumberField({initial: 0, min: 0, max: 5, integer: true, nullable: false}), intent: new StringField(),
       description: new foundry.data.fields.HTMLField()
     };
   }
@@ -42,6 +48,11 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
       source.gunsQty ??= sides.map(side => side.quantity);
     }
     return super.migrateData(source, options);
+  }
+
+  // O Shadowdark rola a iniciativa do rastreador por aqui: navio usa 1d20 + Manobra.
+  _modifyRollData(rollData) {
+    rollData.initiative = `1d20 ${this.maneuver < 0 ? "-" : "+"} ${Math.abs(this.maneuver)}`;
   }
 
   get autonomy() { return autonomy(this); }

@@ -20,7 +20,7 @@ anteriores são trocados, o que você acrescentou aos compêndios fica, e as fic
 
 1. Abra **Compêndios → O Senhor dos Afogados → Embarcações de Barlavento**.
 2. Importe um modelo para o mundo. Ele poderá ser renomeado e terá sua própria ficha.
-3. Na aba **Ficha**, preencha tripulação, provisões, artilharia, postos e porão; na aba **Navegação**, rumo, risco e destino. Cada campo salva sozinho.
+3. Na aba **Ficha**, preencha tripulação, provisões, artilharia, postos e porão; na aba **Navegação**, rumo, risco e destino. Cada campo salva sozinho. A aba **Combate** traz a ficha de combate naval do navio.
 4. Inicie uma incursão. Determine o vento e a condição marítima quando necessário. Informe os hexágonos efetivamente percorridos e avance um dia. O relatório é enviado ao Mestre no chat.
 
 Para criar um casco sem partir do catálogo, crie um Ator do tipo Embarcação.
@@ -43,7 +43,9 @@ Mapas e aventuras ainda estão representados no conteúdo de referência do manu
 
 Ritmo efetivo à vela e a remo, vento, calmaria, modificadores de velame, penalidades de avaria e tripulação reduzida, ancoragem, consumo diário, autonomia, carga ocupada por provisões e materiais, escassez e Moral, contador de encontros e sorteio de encontros diurnos/noturnos. O avanço é limitado ao Ritmo efetivo e pode percorrer menos hexágonos.
 
-O Mestre resolve orientação, rotas, perigos de águas rasas, consequências imediatas de tempestades e correntezas, fome/sede de PJs e motins. Reparos, instalações, combate naval e regras sobrenaturais ainda exigem operação manual. As melhorias de velame têm campos próprios; os outros valores da ficha podem ser ajustados manualmente.
+O Mestre resolve orientação, rotas, perigos de águas rasas, consequências imediatas de tempestades e correntezas, fome/sede de PJs e motins. Reparos, instalações e regras sobrenaturais ainda exigem operação manual. As melhorias de velame têm campos próprios; os outros valores da ficha podem ser ajustados manualmente.
+
+Na aba **Combate**, os dados do navio são os mesmos da ficha. Dano e alcance de cada bateria saem da tabela de Armas Navais, e o que for escrito por cima prevalece (apague para voltar à conta). A iniciativa rolada no rastreador de combate é 1d20 + Manobra e vai para a ficha. **Novo combate** zera iniciativa, Moral usada e abordagem e recarrega as baterias. Ataques, dano e disputas de abordagem são rolados e anotados à mão.
 
 No grid quadrado, o token de navio (ficha de Embarcação, ou outra ficha marcada com a âncora no menu do token) aponta a proa para onde anda (teclado ou arrasto) em quatro rumos, e as casas ocupadas viram junto: um navio 1×2 rumo leste ocupa 2×1. Ao virar, a proa fica no lugar e o casco segue atrás. A roda do mouse vira 90° por toque. A imagem precisa ter a proa para cima; o token, o comprimento e a largura do navio (ex.: 1×2). A opção **Embarcações giram pela proa** desliga o comportamento.
 
@@ -65,7 +67,8 @@ Para testar no servidor antes de publicar, na rede de casa: `npm run deploy` env
 - `scripts/ship-model.mjs` — modelo de dados do subtipo de Ator `senhor-dos-afogados.embarcacao`.
 - `scripts/navigation.mjs` — regras puras de navegação, sem dependência do Foundry.
 - `scripts/ship-sheet.mjs` — ações e integração da ficha com o Foundry.
-- `templates/ship.hbs` e `styles/ship.css` — ficha da embarcação: o desenho em `assets/ficha-embarcacao.svg` com os campos por cima, nas posições de `scripts/ship-layout.mjs`.
+- `scripts/naval-combat.mjs` e `scripts/naval-layout.mjs` — contas da ficha de combate e posição dos campos sobre `assets/ficha-combate-naval.svg`.
+- `templates/ship.hbs`, `templates/field.hbs` e `styles/ship.css` — ficha da embarcação: o desenho em `assets/ficha-embarcacao.svg` com os campos por cima, nas posições de `scripts/ship-layout.mjs`.
 - `scripts/importer.mjs` e `scripts/content-file.mjs` — importação e formato do arquivo de conteúdo.
 - `tools/build-content.mjs` — converte os backups e `content/` nos arquivos de conteúdo em `dist/`.
 
@@ -91,7 +94,9 @@ O desenho (`assets/ficha-embarcacao.svg`) foi gerado do PDF da ficha, com as let
 
     pdftocairo -svg "Ficha de Embarcacao.pdf" assets/ficha-embarcacao.svg
 
-Se o desenho mudar de lugar algum quadro ou linha, ajuste as medidas em `scripts/ship-layout.mjs`. O que não está no desenho (propulsão, velame, tripulação apta, capacidade de carga e navegação) fica na aba **Navegação**.
+`assets/ficha-combate-naval.svg` é o quadro "Embarcação 1" do PDF de combate naval, recortado e sem o número.
+
+Se o desenho mudar de lugar algum quadro ou linha, ajuste as medidas em `scripts/ship-layout.mjs` ou `scripts/naval-layout.mjs`. O que não está no desenho (propulsão, velame, tripulação apta, capacidade de carga e navegação) fica na aba **Navegação**.
 
 ## Vistas de cima
 
