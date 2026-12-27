@@ -1,5 +1,5 @@
 import { advanceDay, DIRECTIONS, needsEncounterCheck, validateShip } from "./navigation.mjs";
-import { FIELDS, place } from "./ship-layout.mjs";
+import { FIELDS, fit, place } from "./ship-layout.mjs";
 
 const ID = "senhor-dos-afogados";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -39,7 +39,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const name = field.name === "pace" ? `system.${rowing ? "rowPace" : "sailPace"}` : field.name;
       const value = name === "autonomy" ? model.autonomy ?? "—"
         : name === "name" ? this.actor.name : foundry.utils.getProperty(ship, name.slice("system.".length));
-      return {...field, name, value: value ?? "", style: place(field), [field.type]: true,
+      return {...field, name, value: value ?? "", style: place({...field, size: fit(field, value)}), [field.type]: true,
         choices: selects[field.options]?.map(([key, label]) => ({key, label, selected: key === value}))};
     });
     return {...context, ship, paper, rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),

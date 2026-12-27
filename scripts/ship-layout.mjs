@@ -1,73 +1,85 @@
 // Onde cada campo fica sobre o desenho da ficha (assets/ficha-embarcacao.svg).
-// Medidas no sistema do desenho original: origem em (15, 11.5), 1079 × 763.
-const PAGE = {x: 15, y: 11.5, w: 1079, h: 763};
+// Medidas em pontos, no sistema do PDF original (A5 deitado).
+export const PAGE = {w: 595.276, h: 419.528};
 
-const field = (name, label, x, y, w, h, extra = {}) => ({name, label, x, y, w, h, type: "text", size: 17, ...extra});
+const field = (name, label, x, y, w, h, extra = {}) => ({name, label, x, y, w, h, type: "text", size: 9.4, ...extra});
 const number = (name, label, x, y, w, h, extra = {}) => field(name, label, x, y, w, h, {type: "number", center: true, ...extra});
-// Linha de escrever: o campo assenta sobre o traço que termina em (x2, y).
-const line = (name, label, x1, x2, y, extra) => field(name, label, x1, y - 21, x2 - x1, 21, extra);
+// Linha de escrever: o campo assenta sobre o traço que vai de x1 a x2, na altura y.
+const line = (name, label, x1, x2, y, extra) => field(name, label, x1, y - 11.5, x2 - x1, 11.5, extra);
+const count = (name, label, x1, x2, y) => line(name, label, x1, x2, y, {type: "number", center: true, size: 8.5});
 
-const artillery = ["Proa", "Popa", "Bombordo", "Boreste"].flatMap((place, i) => [
-  line(`system.artillery.${i * 2}`, place, 163, 298, 517 + i * 57),
-  line(`system.artillery.${i * 2 + 1}`, `${place} (2)`, 65, 298, 544 + i * 57)
-]);
-
-const posts = [["captain", "Capitão"], ["helmsman", "Timoneiro"], ["gunner", "Mestre-Artilheiro"], ["boatswain", "Contramestre"], ["lookout", "Vigia"]]
-  .map(([key, label], i) => line(`system.${key}`, label, 492, 597, 549 + i * 27));
-
-const hold = Array.from({length: 20}, (_, i) => {
-  const [x1, x2] = i < 10 ? [663, 776] : [812, 925];
-  return line(`system.hold.${i}`, `Porão ${i + 1}`, x1, x2, 472 + (i % 10) * 26.5, {size: 15});
+// O tipo pode ocupar duas linhas: a primeira assenta no traço, a segunda fica logo abaixo.
+const artillery = ["Proa", "Popa", "Bombordo", "Boreste"].flatMap((place, i) => {
+  const y = [269.2, 304.9, 340.9, 376.6][i];
+  return [
+    field(`system.guns.${i}`, `Artilharia: ${place}`, 76, y - 9.7, 65, 20, {type: "area", size: 7, leading: 10}),
+    field(`system.gunsQty.${i}`, `Quantidade: ${place}`, 142.6, y - 14.1, 19, 17, {center: true, size: 11})
+  ];
 });
 
+const posts = [["captain", "Capitão"], ["helmsman", "Timoneiro"], ["gunner", "Mestre-Artilheiro"], ["boatswain", "Contramestre"], ["lookout", "Vigia"]]
+  .map(([key, label], i) => line(`system.${key}`, label, 263.9, 321.7, [268.3, 282.5, 296.8, 310.8, 325.1][i], {size: 8.5}));
+
+const HOLD_LINES = [258.4, 272.7, 286.9, 301, 315.2, 329.9, 344.1, 358.4, 372.4, 386.7];
+const hold = [[348.5, 400.6, 404.9, 419.2], [430.3, 482.3, 486.6, 501]].flatMap(([x1, x2, q1, q2], column) =>
+  HOLD_LINES.flatMap((y, row) => {
+    const i = column * HOLD_LINES.length + row;
+    return [
+      line(`system.hold.${i}`, `Porão ${i + 1}`, x1, x2, y, {size: 8.3}),
+      line(`system.holdQty.${i}`, `Porão ${i + 1}: quantidade`, q1, q2, y, {size: 8, center: true})
+    ];
+  }));
+
 export const FIELDS = [
-  field("name", "Nome", 395, 92, 207, 36, {size: 24}),
+  field("name", "Nome", 210, 44, 116, 20, {size: 13}),
+  field("system.model", "Modelo", 28, 88, 198, 15, {size: 12}),
+  field("system.size", "Porte", 240, 88, 83, 15, {type: "select", options: "sizes", size: 12}),
 
-  number("system.maneuver", "Manobra", 60, 182, 107, 32, {size: 26}),
-  number("pace", "Ritmo", 199, 182, 107, 32, {size: 26}),
-  field("system.model", "Modelo", 342, 187, 260, 28, {size: 22}),
+  number("system.ac", "CA", 26, 130, 51, 33, {size: 24}),
+  number("system.hull", "Casco atual", 91.3, 128.5, 27.6, 15.5, {size: 13}),
+  number("system.hullMax", "Casco máximo", 129.4, 128.5, 28.3, 15.5, {size: 13}),
+  field("system.damaged", "Avaria", 102.8, 152, 8.7, 8.6, {type: "checkbox"}),
 
-  number("system.living", "Tripulação a bordo", 63, 266, 90, 23, {size: 20}),
-  number("system.crewMin", "Tripulação mínima", 183, 266, 44, 23, {size: 20}),
-  number("system.crewMax", "Tripulação máxima", 243, 266, 42, 23, {size: 20}),
-  field("system.size", "Porte", 342, 268, 260, 29, {type: "select", options: "sizes", size: 22}),
+  number("system.living", "Tripulação a bordo", 184.1, 126.5, 50.3, 13.5, {size: 11}),
+  number("system.crewMin", "Tripulação mínima", 249.8, 126.5, 23.9, 13.5, {size: 11}),
+  number("system.crewMax", "Tripulação máxima", 283.3, 126.5, 24, 13.5, {size: 11}),
 
-  number("system.hull", "Casco atual", 61, 362, 48, 32, {size: 24}),
-  number("system.hullMax", "Casco máximo", 121, 362, 46, 32, {size: 24}),
-  field("system.damaged", "Avaria", 77, 410, 17, 17, {type: "checkbox"}),
-  number("system.ac", "CA", 199, 366, 108, 56, {size: 40}),
+  number("system.maneuver", "Manobra", 27, 186.5, 60, 16, {size: 14}),
+  number("pace", "Ritmo", 101, 186.5, 61, 16, {size: 14}),
+  field("system.morale", "Moral", 182, 170.5, 63, 16, {type: "select", options: "morales", center: true, size: 14}),
+  number("system.fame", "Fama", 261, 170.5, 63, 16, {size: 14}),
+  field("system.reputation", "Reputação", 182, 210.5, 142, 16, {size: 12}),
 
-  number("system.fame", "Fama", 342, 347, 107, 33, {size: 26}),
-  field("system.morale", "Moral", 476, 347, 126, 33, {type: "select", options: "morales", size: 24}),
-  field("system.reputation", "Reputação", 342, 436, 260, 29, {size: 22}),
-
-  number("system.mounts", "Montagens", 268, 458, 39, 21),
+  count("system.mounts", "Montagens", 141.8, 162.5, 224.6),
   ...artillery,
 
   ...posts,
-  line("system.songs.0", "Canções", 421, 597, 684),
-  line("system.songs.1", "Canções (2)", 347, 597, 705),
-  line("system.songs.2", "Canções (3)", 347, 597, 726),
+  ...[365.6, 377.9, 390.3].map((y, i) => line(`system.songs.${i}`, `Canção ${i + 1}`, 184.1, 321.7, y)),
 
-  ...[119, 152, 185].map((y, i) => line(`system.improvements.${i}`, `Melhoria ${i + 1}`, 666, 1052, y)),
-  line("system.specialization", "Especialização", 805, 1052, 224),
-  line("system.specialMaterial", "Material Especial", 805, 1052, 257),
-  line("system.pirateGoods.0", "Artigos Piratas", 805, 1052, 291),
-  line("system.pirateGoods.1", "Artigos Piratas (2)", 648, 1052, 318),
+  ...[53.7, 68.1, 82.5].map((y, i) => line(`system.improvements.${i}`, `Melhoria ${i + 1}`, 359.6, 571.5, y)),
+  line("system.specialization", "Especialização", 435.8, 571.5, 98.3),
+  line("system.specialMaterial", "Material Especial", 435.8, 571.5, 113.2),
+  ...[150.3, 163.5, 176.7].map((y, i) => line(`system.pirateGoods.${i}`, `Artigo Pirata ${i + 1}`, 359.6, 571.5, y)),
 
-  line("system.gold", "PO", 794, 832, 394, {type: "number", center: true}),
-  line("system.silver", "PP", 879, 917, 394, {type: "number", center: true}),
-  line("system.copper", "PC", 964, 1002, 394, {type: "number", center: true}),
-  number("system.provisions", "Provisões", 722, 410, 46, 21),
-  field("autonomy", "Autonomia (dias)", 866, 410, 42, 21, {type: "output", center: true}),
-  number("system.materials", "Materiais", 998, 410, 52, 21),
+  count("system.cargo", "Capacidade de carga", 417.6, 438.2, 210.2),
+  count("system.gold", "PO", 463.1, 483.7, 210.2),
+  count("system.silver", "PP", 506, 526.6, 210.2),
+  count("system.copper", "PC", 548.7, 569.3, 210.2),
+  count("system.provisions", "Provisões", 390.7, 415.4, 230.4),
+  line("autonomy", "Autonomia (dias)", 469.6, 494.3, 230.4, {type: "output", center: true, size: 8.5}),
+  count("system.materials", "Materiais", 542.5, 570.5, 230.4),
   ...hold,
-  field("system.freeCargo", "Carga Livre", 944, 478, 104, 242, {type: "area", size: 15})
+  // Nove traços, a cada 14,6 pontos.
+  field("system.freeCargo", "Carga Livre", 514.4, 256.8, 52.7, 131.3, {type: "area", size: 8.3, leading: 14.59})
 ];
 
 const percent = value => `${Math.round(value * 100000) / 1000}%`;
-export const place = ({x, y, w, h, size}) => [
-  `left:${percent((x - PAGE.x) / PAGE.w)}`, `top:${percent((y - PAGE.y) / PAGE.h)}`,
+const scaled = value => `${Math.round(value / PAGE.w * 100000) / 1000}cqw`;
+// Texto mais comprido que o campo encolhe até a metade antes de ser cortado (letra média: 0,58 do corpo).
+export const fit = ({type, w, size}, value) => ["text", "number"].includes(type) && value
+  ? Math.min(size, Math.max(size / 2, (w - 4) / (String(value).length * 0.58))) : size;
+export const place = ({x, y, w, h, size, leading}) => [
+  `left:${percent(x / PAGE.w)}`, `top:${percent(y / PAGE.h)}`,
   `width:${percent(w / PAGE.w)}`, `height:${percent(h / PAGE.h)}`,
-  `font-size:${Math.round(size / PAGE.w * 100000) / 1000}cqw`
+  `font-size:${scaled(size)}`, ...(leading ? [`line-height:${scaled(leading)}`] : [])
 ].join(";");

@@ -10,13 +10,13 @@
       <div class="sda-paper">
         {{#each paper}}
           {{#if select}}
-            <select name="{{name}}" aria-label="{{label}}" style="{{style}}" {{#if (eq options "morales")}}data-dtype="Number"{{/if}}>
+            <select name="{{name}}" aria-label="{{label}}" style="{{style}}" {{#if center}}class="sda-center"{{/if}} {{#if (eq options "morales")}}data-dtype="Number"{{/if}}>
               {{#each choices}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
             </select>
           {{else if checkbox}}
             <input type="checkbox" name="{{name}}" aria-label="{{label}}" style="{{style}}" {{checked value}}>
           {{else if area}}
-            <textarea name="{{name}}" aria-label="{{label}}" style="{{style}}">{{value}}</textarea>
+            <textarea name="{{name}}" aria-label="{{label}}" title="{{label}}" style="{{style}}">{{value}}</textarea>
           {{else if output}}
             <span class="sda-output" title="{{label}}" style="{{style}}">{{value}}</span>
           {{else}}
@@ -41,7 +41,6 @@
         <label>Velame latino <input type="checkbox" name="system.latinSail" {{checked ship.latinSail}}></label>
         <label>Pessoas aptas <input type="number" name="system.operational" value="{{ship.operational}}" min="0"></label>
         <label>Marujos comuns <input type="number" name="system.sailors" value="{{ship.sailors}}" min="0"></label>
-        <label>Capacidade de carga <input type="number" name="system.cargo" value="{{ship.cargo}}" min="0"></label>
         <label>Carga adicional <input type="number" name="system.otherCargo" value="{{ship.otherCargo}}" min="0"></label>
       </div>
       <p>Autonomia: <strong>{{autonomyText}}</strong> dias · Carga: <strong>{{ship.cargoUsed}} / {{ship.cargo}}</strong></p>

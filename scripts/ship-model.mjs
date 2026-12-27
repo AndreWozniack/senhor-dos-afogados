@@ -11,8 +11,8 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
       // Campos escritos à mão na ficha: não entram em nenhuma conta.
       fame: number(), reputation: new StringField(), captain: new StringField(), helmsman: new StringField(),
       gunner: new StringField(), boatswain: new StringField(), lookout: new StringField(), songs: lines(),
-      artillery: lines(), improvements: lines(), specialization: new StringField(), specialMaterial: new StringField(),
-      pirateGoods: lines(), gold: number(), silver: number(), copper: number(), hold: lines(), freeCargo: new StringField(),
+      guns: lines(), gunsQty: lines(), improvements: lines(), specialization: new StringField(), specialMaterial: new StringField(),
+      pirateGoods: lines(), gold: number(), silver: number(), copper: number(), hold: lines(), holdQty: lines(), freeCargo: new StringField(),
       model: new StringField({initial: "Chalupa"}),
       size: choice("Menor", ["Menor", "Médio", "Grande", "Colossal"]),
       ac: number(12), hull: number(30), hullMax: number(30), maneuver: number(1, -99),
@@ -29,6 +29,21 @@ export class ShipModel extends foundry.abstract.TypeDataModel {
       description: new foundry.data.fields.HTMLField()
     };
   }
+
+  // Até a 0.3.1 cada bordo tinha duas linhas livres em "artillery" ("6 Canhões Navais", "dano 6d8").
+  static migrateData(source, options) {
+    if (Array.isArray(source?.artillery)) {
+      const sides = [0, 1, 2, 3].map(i => {
+        const text = source.artillery.slice(i * 2, i * 2 + 2).filter(Boolean).join("\n");
+        const [, quantity = "", type] = text.match(/^(?:(\d+)\s*[x×]?\s+)?(.*)$/s);
+        return {quantity, type};
+      });
+      source.guns ??= sides.map(side => side.type);
+      source.gunsQty ??= sides.map(side => side.quantity);
+    }
+    return super.migrateData(source, options);
+  }
+
   get autonomy() { return autonomy(this); }
   get effectivePace() { return effectivePace(this); }
   get cargoUsed() { return Math.ceil(this.provisions / 100) + this.materials + this.otherCargo; }

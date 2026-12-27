@@ -10,7 +10,7 @@
 
 /* A folha: papel sempre branco, mesmo no tema escuro, com os campos sobre o desenho. */
 .sda-ship .sda-paper {
-  position: relative; width: 100%; aspect-ratio: 1079 / 763; container-type: inline-size;
+  position: relative; width: 100%; aspect-ratio: 595.276 / 419.528; container-type: inline-size;
   background: #fff url("../assets/ficha-embarcacao.svg") center / 100% 100% no-repeat;
   color: #000; font-family: "OldNewspaperTypes", Georgia, serif;
 }
@@ -21,12 +21,13 @@
 }
 .sda-ship .sda-paper :is(input, select, textarea):is(:hover, :focus) { background: rgb(0 0 0 / 7%); }
 .sda-ship .sda-paper :is(input, select, textarea):focus-visible { outline: 1px solid #000; }
-.sda-ship .sda-paper .sda-center, .sda-ship .sda-paper .sda-output { text-align: center; }
+.sda-ship .sda-paper .sda-center, .sda-ship .sda-paper .sda-output { text-align: center; text-align-last: center; }
 .sda-ship .sda-paper input[type="number"] { appearance: textfield; }
 .sda-ship .sda-paper input::-webkit-inner-spin-button { display: none; }
 .sda-ship .sda-paper select { appearance: none; cursor: pointer; }
 .sda-ship .sda-paper option { background: #fff; color: #000; }
-.sda-ship .sda-paper textarea { resize: none; overflow: auto; }
+.sda-ship .sda-paper textarea { resize: none; overflow: auto; scrollbar-width: thin; }
+.sda-ship .sda-paper textarea[name^="system.guns"] { overflow: hidden; }
 .sda-ship .sda-paper input[type="checkbox"] { appearance: none; padding: 0; cursor: pointer; }
 .sda-ship .sda-paper input[type="checkbox"]:checked { background: #000; }
 .sda-ship .sda-paper input[type="checkbox"]::before, .sda-ship .sda-paper input[type="checkbox"]::after { content: none; }
