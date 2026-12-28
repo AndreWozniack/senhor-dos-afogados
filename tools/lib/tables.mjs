@@ -127,8 +127,9 @@ function rowHtml(table, row) {
 export function tableDocuments(tables) {
   return tables.flatMap(table => {
     const results = table.linhas.map(row => {
+      // Sem título: o Foundry mostra título e texto juntos, e o texto já traz tudo.
       const range = row.de === row.ate ? String(row.de) : `${row.de}–${row.ate}`;
-      return {_id: id(table.nome + ":" + range), type: "text", name: row.celulas[0].slice(0, 120),
+      return {_id: id(table.nome + ":" + range), type: "text", name: "",
         description: rowHtml(table, row), weight: row.ate - row.de + 1, range: [row.de, row.ate], drawn: false};
     });
     const description = ["Fonte: O Senhor dos Afogados.", ...table.descricao?.split("\n\n") ?? []]

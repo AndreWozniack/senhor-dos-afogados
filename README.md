@@ -38,7 +38,7 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 
 - Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
 
-Mapas e aventuras ainda estão representados no conteúdo de referência do manuscrito. Cenas e tokens ocorrerão em versões posteriores.
+As criaturas já vêm com token próprio (ilustrações em domínio público; veja `assets/tokens`). As cenas prontas com os mapas das aventuras não fazem parte do módulo.
 
 ## Regras implementadas
 

@@ -40,6 +40,7 @@ test("linha usa o modelo, o título em negrito e o texto escapado", () => {
   assert.equal(doc.description, "<p>Fonte: O Senhor dos Afogados.</p><p>Use assim.</p>");
   assert.deepEqual(doc.results.map(r => r.range), [[1, 1], [2, 5], [6, 6]]);
   assert.equal(doc.results[1].weight, 4);
+  assert.equal(doc.results[1].name, "", "título e texto juntos repetiriam o resultado na rolagem");
   assert.equal(doc.results[1].description, "<p>Balde guarda-chuva velho — 20 PO</p>");
   const [titled] = tableDocuments([{nome: "T", titulo: true, linhas: [{de: 1, ate: 4, celulas: ["Ilha <X>. Há um & outro."]}]}]);
   assert.equal(titled.results[0].description, "<p><strong>Ilha &lt;X&gt;.</strong> Há um &amp; outro.</p>");
@@ -49,7 +50,7 @@ test("faixas viram uma tabela cada, com o dado somado ao modificador", () => {
   const linhas = Array.from({length: 6}, (_, i) => ({de: i + 1, ate: i + 1, celulas: ["r" + (i + 1)]}));
   const docs = tableDocuments([{nome: "Trabalho", linhas,
     faixas: [{sufixo: "baixa", dado: 4, modificador: 0}, {sufixo: "alta", dado: 4, modificador: 2}]}]);
-  assert.deepEqual(docs.map(d => [d.name, d.formula, d.results.map(r => r.name).join()]),
+  assert.deepEqual(docs.map(d => [d.name, d.formula, d.results.map(r => r.description.replace(/<\/?p>/g, "")).join()]),
     [["Trabalho (baixa)", "1d4", "r1,r2,r3,r4"], ["Trabalho (alta)", "1d4+2", "r3,r4,r5,r6"]]);
   assert.notEqual(docs[0]._id, docs[1]._id);
 });
