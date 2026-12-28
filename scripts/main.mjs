@@ -45,7 +45,10 @@ Hooks.once("init", () => {
 const softEdge = () => game.settings.get(ID, "bordaSuave") || undefined;
 
 Hooks.on("canvasInit", canvas => {
-  canvas.blurOptions = {...canvas.blurOptions, strength: softEdge()};
+  const strength = softEdge();
+  // Desfoque forte com a qualidade padrão deixa degraus na borda.
+  const quality = strength ? {passes: 6, kernels: 9} : {passes: undefined, kernels: undefined};
+  canvas.blurOptions = {...canvas.blurOptions, strength, ...quality};
 });
 
 // Navio é a ficha de Embarcação ou qualquer ficha marcada pela âncora no token.
