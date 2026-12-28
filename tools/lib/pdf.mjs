@@ -25,12 +25,25 @@ export function parseBoxes(xml) {
   }));
 }
 
+// A leitura trabalha com folhas de duas páginas. Num PDF de páginas soltas, junta as pares (esquerda) às ímpares (direita).
+export function joinPages(pages) {
+  if (!pages.length || pages.some(p => p.width > 500)) return pages;
+  const sheets = [];
+  for (const page of pages) {
+    const index = Math.floor(page.folha / 2), offset = page.folha % 2 ? page.width : 0;
+    const sheet = sheets[index] ??= {folha: index + 1, width: page.width * 2, palavras: [], linhas: []};
+    sheet.palavras.push(...page.palavras.map(w => ({...w, x: w.x + offset, x1: w.x1 + offset})));
+    sheet.linhas.push(...page.linhas.map(l => ({...l, x: l.x + offset})));
+  }
+  return sheets;
+}
+
 export async function readSheets(pdf) {
   if (!pdf) throw new Error("Defina SDA_PDF com o caminho do PDF da edição.");
   await access(pdf).catch(() => { throw new Error(`SDA_PDF não encontrado: ${pdf}`); });
   try {
     const {stdout} = await promisify(execFile)("pdftotext", ["-bbox-layout", pdf, "-"], {maxBuffer: 256 * 1024 * 1024});
-    return parseBoxes(stdout);
+    return joinPages(parseBoxes(stdout));
   } catch (error) {
     if (error.code === "ENOENT") throw new Error('pdftotext não encontrado. Instale o poppler ("brew install poppler").');
     throw new Error(`pdftotext falhou: ${error.stderr ?? error.message}`);

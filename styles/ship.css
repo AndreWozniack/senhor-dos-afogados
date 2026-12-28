@@ -1,21 +1,55 @@
-.sda-ship .window-content { padding: 0; }
-.sda-ship .sda-ship-body { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0.5rem; overflow: auto; }
-.sda-ship .sheet-tabs { flex: 0 0 auto; margin-bottom: .5rem; }
-.sda-ship .sda-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.sda-ship .sda-grid label { display: flex; flex-direction: column; gap: .25rem; }
-.sda-ship .sda-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.sda-ship .sda-actions button { flex: 1 1 auto; }
-.sda-ship fieldset { margin-bottom: .5rem; }
+/* A janela imita a ficha do Shadowdark: papel branco, faixa preta e abas. */
+.sda-ship.application {
+  background: #fff; color: #000; margin: 0; padding: 0 4px 4px;
+  border: 2px solid transparent; border-radius: 0; box-shadow: none;
+  /* A borda de papel rasgado vem do módulo de tradução shadowdark-rpg-br; sem ele, a janela fica lisa. */
+  border-image: url("../../shadowdark-rpg-br/assets/backgrounds/box-border-large.webp") 110 / 11 / 3 repeat;
+}
+.sda-ship .window-header { background: transparent; border: 0; color: #000; }
+.sda-ship .window-title { font-family: var(--font-primary); font-size: var(--font-size-14); color: #000; }
+/* O Shadowdark troca a fonte dos botões; os ícones do cabeçalho precisam da deles. */
+.sda-ship .window-header .header-control { color: #000; }
+.sda-ship .window-header .header-control::before { font-family: "Font Awesome 7 Pro"; }
+.sda-ship .window-content { padding: 0; background: transparent; overflow: hidden; }
+.sda-ship .sda-ship-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sda-ship .SD-header { grid-template-columns: auto 1fr; }
+.sda-ship .SD-header .portrait { cursor: pointer; object-fit: contain; border: 0; }
+.sda-ship .sda-title { min-width: 0; }
+.sda-ship .shadowdark-logo { font-family: "JSL Blackletter", serif; font-size: 1.5rem; text-align: center; line-height: 1.2; }
+.sda-ship .shadowdark-logo span { border-bottom: 1px solid #fff; padding: 0 10px; }
+.sda-ship .SD-title input { width: 100%; height: auto; font-size: 2rem; text-align: center; background: transparent; border: 0; box-shadow: none; }
+.sda-ship .SD-nav { gap: 0; margin: 4px 8px 6px; padding-bottom: 4px; }
+.sda-ship .SD-nav a.active { text-shadow: none; }
+.sda-ship .sda-content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 8px 8px; }
 .sda-ship fieldset.sda-bare { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* Aba Navegação: os quadros da ficha do Shadowdark. */
+.sda-ship .sda-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; font-family: "Old Newspaper Font", Georgia, serif; font-size: 1.05rem; }
+.sda-ship .sda-wide { grid-column: 1 / -1; }
+.sda-ship .SD-box .content { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sda-ship .sda-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; border-bottom: 1px solid #000; padding-bottom: 3px; }
+.sda-ship .sda-wide .sda-row { grid-template-columns: 7rem minmax(0, 1fr); }
+.sda-ship .sda-nav :is(input[type="text"], input[type="number"], select) { width: 100%; height: 1.8rem; color: #000; background: rgb(0 0 0 / 4%); border: 0; border-radius: 0; font-family: "Montserrat-Medium", sans-serif; font-size: 0.9rem; }
+.sda-ship .sda-nav option { background: #fff; color: #000; }
+.sda-ship .sda-nav input[type="checkbox"] { flex: none; justify-self: start; width: 1.1rem; background: transparent; }
+.sda-ship .sda-checks { display: flex; flex-wrap: wrap; gap: 16px; }
+.sda-ship .sda-checks label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sda-ship .sda-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; margin-top: 4px; }
+.sda-ship .sda-stats strong { display: block; font-size: 1.8rem; line-height: 1.1; }
+.sda-ship .sda-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.sda-ship .sda-actions label { display: flex; align-items: center; gap: 6px; }
+.sda-ship .sda-actions label input { width: 4rem; }
+.sda-ship .sda-actions button { flex: 1 1 auto; background: #000; color: #fff; border: 1px solid #000; border-radius: 0; font-family: "Old Newspaper Font", Georgia, serif; font-size: 1rem; }
+.sda-ship .sda-actions button:is(:hover, :focus-visible) { background: #fff; color: #000; box-shadow: none; }
 
 /* A folha: papel sempre branco, mesmo no tema escuro, com os campos sobre o desenho. */
 .sda-ship .sda-paper {
   position: relative; width: 100%; aspect-ratio: 595.276 / 419.528; container-type: inline-size;
   background: #fff url("../assets/ficha-embarcacao.svg") center / 100% 100% no-repeat;
-  color: #000; font-family: "OldNewspaperTypes", Georgia, serif;
+  color: #000; font-family: "Old Newspaper Font", "OldNewspaperTypes", Georgia, serif;
 }
 /* Ficha de combate: o quadro de uma embarcação, mais alto que largo. */
-.sda-ship .sda-naval { max-width: 36.5rem; margin: 0 auto; aspect-ratio: 278 / 332; background-image: url("../assets/ficha-combate-naval.svg"); }
+.sda-ship .sda-naval { max-width: 32.5rem; margin: 0 auto; aspect-ratio: 278 / 332; background-image: url("../assets/ficha-combate-naval.svg"); }
 .sda-ship .sda-naval button {
   position: absolute; left: 66%; top: 1.6%; width: 29%; height: 5%; min-height: 0; padding: 0;
   background: #fff; border: 1px solid #000; border-radius: 0; color: #000; font: inherit; font-size: 2.9cqw;

@@ -2,12 +2,13 @@
 import { id } from "./ids.mjs";
 import { SYSTEM_GEAR } from "./content.mjs";
 import { packName } from "../../scripts/content-file.mjs";
+import { creatureImage, shipImage, slug } from "./images.mjs";
 
 const MODULE = "senhor-dos-afogados";
 const uuid = (pack, type, docId) => `Compendium.world.${packName(pack)}.${type}.${docId}`;
 const escape = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const html = s => String(s ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escape(p)}</p>`).join("");
-export const slug = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export { slug };
 
 const flags = sheet => ({[MODULE]: {folha: sheet}});
 const item = (key, name, type, system, sheet) =>
@@ -25,23 +26,25 @@ function npc(record, source) {
   }, s.folha));
   const features = (s.habilidades ?? []).map(h =>
     item(`${s.nome}:habilidade:${h.nome}`, h.nome, "NPC Feature", {description: html(h.texto)}, s.folha));
+  const {img, token} = creatureImage(s.nome);
   return {
-    _id: id("criatura:" + s.nome), name: s.nome, type: "NPC", img: "icons/svg/mystery-man.svg",
+    _id: id("criatura:" + s.nome), name: s.nome, type: "NPC", img,
     system: {
       abilities: {str: mod(a.for), dex: mod(a.des), con: mod(a.con), int: mod(a.int), wis: mod(a.sab), cha: mod(a.car)},
       alignment: s.alinhamento, level: {value: s.nivel, xp: 0}, move: s.movimento, moveNote: s.notaMovimento ?? "",
       attributes: {ac: {value: s.ca}, hp: {value: s.pv, max: s.pv}}, darkAdapted: true, notes: html(s.descricao)
     },
     items: [...attacks, ...features],
-    prototypeToken: {name: s.nome, actorLink: false, disposition: -1},
+    prototypeToken: {name: s.nome, actorLink: false, disposition: -1, ...token},
     effects: [], ownership: {default: 0}, flags: flags(s.folha)
   };
 }
 
 function ship(s) {
+  const {img, token} = shipImage(s.nome);
   return {
-    _id: id("navio:" + s.nome), name: s.nome, type: MODULE + ".embarcacao", img: "icons/svg/anchor.svg",
-    prototypeToken: {name: s.nome, actorLink: true, disposition: -1, texture: {src: "icons/svg/anchor.svg"}},
+    _id: id("navio:" + s.nome), name: s.nome, type: MODULE + ".embarcacao", img,
+    prototypeToken: {name: s.nome, actorLink: true, disposition: -1, ...token},
     system: {
       model: s.nome, size: s.porte, ac: s.ca, hull: s.casco, hullMax: s.casco, maneuver: s.manobra,
       sailPace: s.ritmo, rowPace: 0, propulsion: "vela", crewMin: s.crewMin, crewMax: s.crewMax,

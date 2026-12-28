@@ -70,8 +70,9 @@ function parseAttacks(text) {
 
 function parseMove(text) {
   const value = text.trim().replace(/[,.]$/, "");
-  const found = [["dobro do próximo", "doubleNear"], ["triplo do próximo", "tripleNear"], ["próximo", "near"]]
-    .find(([prefix]) => value.startsWith(prefix));
+  const found = [["dobro do próximo", "doubleNear"], ["triplo do próximo", "tripleNear"], ["próximo", "near"],
+    ["perto x2", "doubleNear"], ["perto x3", "tripleNear"], ["perto", "near"]]
+    .find(([prefix]) => value.toLowerCase().startsWith(prefix));
   return found ? {movimento: found[1], notaMovimento: value.slice(found[0].length).trim()}
     : {movimento: "special", notaMovimento: value};
 }

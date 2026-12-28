@@ -30,9 +30,10 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 ## Conteúdo e fontes
 
 - 15 modelos de embarcação, catálogo do capítulo 2.
-- 12 diários com os capítulos da edição diagramada de 23/12/2026, preservando o texto extraído para consulta.
+- 14 diários para o Mestre: os capítulos do livro v0.3 (27/12/2026), os apêndices e a Consulta Rápida do Mestre.
+- 1 diário com a Consulta Rápida dos jogadores, em compêndio visível para eles.
 - 8 diários de cenário e Atlas do backup Obsidian, privados para o Mestre.
-- 17 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos, com o texto do livro (`content/tabelas.json`). `npm run check` compara cada linha com o PDF; Encontros Diurnos, Encontros Noturnos e Canções Lendárias são conferidas à mão.
+- 25 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos e os encontros das aventuras, com o texto do livro (`content/tabelas.json`). `npm run check` compara cada linha com o PDF; Encontros Diurnos, Encontros Noturnos, Canções Lendárias e Contratos e Trabalhos são conferidas à mão.
 - Compatível com Dice So Nice: as rolagens da ficha naval vão ao chat como rolagens de verdade. O módulo não altera funções do sistema (não usa libWrapper).
 
 - Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
@@ -50,6 +51,8 @@ Na aba **Combate**, os dados do navio são os mesmos da ficha. Dano e alcance de
 No grid quadrado, o token de navio (ficha de Embarcação, ou outra ficha marcada com a âncora no menu do token) aponta a proa para onde anda (teclado ou arrasto) em quatro rumos, e as casas ocupadas viram junto: um navio 1×2 rumo leste ocupa 2×1. Ao virar, a proa fica no lugar e o casco segue atrás. A roda do mouse vira 90° por toque. A imagem precisa ter a proa para cima; o token, o comprimento e a largura do navio (ex.: 1×2). A opção **Embarcações giram pela proa** desliga o comportamento.
 
 No mapa de navegação (grid hexagonal ou escala em km), todo navio ocupa um hexágono só, seja qual for o porte. A opção **Embarcações ocupam um hexágono** desliga isso.
+
+A borda da visão e da névoa de guerra é desfocada em todas as cenas. A opção **Borda suave da visão** muda a força (24 por padrão; 0 volta ao padrão do Foundry). O desfoque só existe com o **Modo de Desempenho** de cada jogador em Alto ou Máximo.
 
 ## Publicar uma versão
 
@@ -73,7 +76,7 @@ Para testar no servidor antes de publicar, na rede de casa: `npm run deploy` env
 - `tools/build-content.mjs` — converte os backups e `content/` nos arquivos de conteúdo em `dist/`.
 
 Execute `npm ci`, `npm run build` e `npm test` na raiz do módulo. Node.js 24 ou posterior.
-O conversor encontra os backups adjacentes mais recentes pelo nome; use variáveis de ambiente `SDA_OBSIDIAN` e `SDA_EDITION` para selecionar outros diretórios de backup com a mesma estrutura.
+O conversor encontra os backups mais recentes pelo nome em `../05 - Backups/Foundry` ou, se ela não existir, na pasta ao lado do módulo (`SDA_BACKUP` aponta outra); use variáveis de ambiente `SDA_OBSIDIAN` e `SDA_EDITION` para selecionar outros diretórios de backup com a mesma estrutura.
 
 ## Classes, armas e criaturas
 
@@ -101,6 +104,12 @@ Se o desenho mudar de lugar algum quadro ou linha, ajuste as medidas em `scripts
 ## Vistas de cima
 
 `assets/topo/*.svg` são os tokens dos navios vistos de cima, proa para cima, desenhados por `node tools/draw-topo.mjs`.
+
+## Tokens das criaturas
+
+`assets/tokens/*.webp` são os retratos e tokens das criaturas, com o nome da ficha sem acento (`capitao-pirata.webp`). O build liga cada ficha à imagem de mesmo nome; sem imagem, fica o ícone do Foundry. Casas ocupadas e o desenho dos navios com nome próprio ficam em `tools/lib/images.mjs`.
+
+As imagens vão no módulo, não no `conteudo.json`: publique a versão do módulo antes de entregar um conteúdo que use imagens novas.
 
 ## Arquivos de conteúdo
 

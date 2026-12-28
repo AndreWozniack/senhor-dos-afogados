@@ -1,75 +1,117 @@
 <div class="sda-ship-body">
-  <nav class="sheet-tabs tabs" data-group="primary">
+  <header class="SD-header">
+    <img class="portrait" src="{{img}}" alt="{{shipName}}" data-edit="img" data-action="editImage" width="76" height="76">
+    <div class="sda-title">
+      <div class="shadowdark-logo"><span>Embarcação</span></div>
+      <div class="SD-title">
+        {{!-- Sem "name": a folha da aba Ficha já envia esse campo. --}}
+        <input type="text" data-combat="name" value="{{shipName}}" aria-label="Nome da embarcação" {{#unless editable}}disabled{{/unless}}>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sheet-tabs tabs SD-nav" data-group="primary">
     {{#each tabs}}
-      <a data-action="tab" data-tab="{{id}}" data-group="{{group}}" class="{{cssClass}}">{{label}}</a>
+      <a class="navigation-tab {{cssClass}}" data-action="tab" data-tab="{{id}}" data-group="{{group}}">{{label}}</a>
     {{/each}}
   </nav>
 
-  <section class="tab {{tabs.ficha.cssClass}}" data-group="primary" data-tab="ficha">
-    <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
-      <div class="sda-paper">
-        {{#each paper}}
-          {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
-        {{/each}}
-      </div>
-    </fieldset>
-  </section>
+  <div class="sda-content">
+    <section class="tab {{tabs.ficha.cssClass}}" data-group="primary" data-tab="ficha">
+      <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
+        <div class="sda-paper">
+          {{#each paper}}
+            {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
+          {{/each}}
+        </div>
+      </fieldset>
+    </section>
 
-  <section class="tab {{tabs.combate.cssClass}}" data-group="primary" data-tab="combate">
-    <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
-      <div class="sda-paper sda-naval">
-        {{#each naval}}
-          {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
-        {{/each}}
-        {{#if editable}}<button type="button" data-action="newCombat" title="Zera iniciativa, Moral usada e abordagem, e recarrega as baterias. Casco, Avaria e baixas ficam.">Novo combate</button>{{/if}}
-      </div>
-    </fieldset>
-  </section>
+    <section class="tab {{tabs.combate.cssClass}}" data-group="primary" data-tab="combate">
+      <fieldset class="sda-bare" {{#unless editable}}disabled{{/unless}}>
+        <div class="sda-paper sda-naval">
+          {{#each naval}}
+            {{> "modules/senhor-dos-afogados/templates/field.hbs"}}
+          {{/each}}
+          {{#if editable}}<button type="button" data-action="newCombat" title="Zera iniciativa, Moral usada e abordagem, e recarrega as baterias. Casco, Avaria e baixas ficam.">Novo combate</button>{{/if}}
+        </div>
+      </fieldset>
+    </section>
 
-  <section class="tab {{tabs.navegacao.cssClass}}" data-group="primary" data-tab="navegacao">
-    <fieldset {{#unless editable}}disabled{{/unless}}>
-      <legend>Velas, remos e gente</legend>
-      <div class="sda-grid">
-        <label>Propulsão <select name="system.propulsion">{{selectOptions propulsionOptions selected=ship.propulsion}}</select></label>
-        {{#if rowing}}
-          <label>Ritmo à vela <input type="number" name="system.sailPace" value="{{ship.sailPace}}" min="0"></label>
-        {{else}}
-          <label>Ritmo a remo <input type="number" name="system.rowPace" value="{{ship.rowPace}}" min="0"></label>
+    <section class="tab {{tabs.navegacao.cssClass}}" data-group="primary" data-tab="navegacao">
+      <fieldset class="sda-bare sda-nav" {{#unless editable}}disabled{{/unless}}>
+        <div class="SD-box sda-wide">
+          <div class="header"><label>Incursão</label><span></span></div>
+          <div class="content">
+            <label class="sda-row">Destino <input type="text" name="system.destination" value="{{ship.destination}}"></label>
+            <div class="sda-stats">
+              <div><strong>{{ship.day}}</strong>Dia</div>
+              <div><strong>{{ship.travelled}}</strong>Hex percorridos</div>
+              <div><strong>{{ship.effectivePace}}</strong>Hex por dia</div>
+              <div><strong>{{ship.encounterCounter}}</strong>Contador</div>
+            </div>
+            {{#if canNavigate}}
+              <div class="sda-actions">
+                {{#if ship.incursion}}
+                  <label>Hexágonos neste dia <input data-day-distance type="number" value="{{ship.effectivePace}}" min="0" max="{{ship.effectivePace}}"></label>
+                  <button type="button" data-action="day">Avançar um dia</button>
+                  <button type="button" data-action="finish">Encerrar incursão</button>
+                {{else}}
+                  <button type="button" data-action="start">Iniciar incursão</button>
+                {{/if}}
+              </div>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="SD-box">
+          <div class="header"><label>Mar e tempo</label><span></span></div>
+          <div class="content">
+            <label class="sda-row">Vento <select name="system.wind">{{selectOptions directions selected=ship.wind}}</select></label>
+            <label class="sda-row">Rumo <select name="system.heading">{{selectOptions directions selected=ship.heading}}</select></label>
+            <label class="sda-row">Condição <select name="system.condition">{{selectOptions weather selected=ship.condition}}</select></label>
+            <label class="sda-row">Águas <select name="system.danger">{{selectOptions dangers selected=ship.danger}}</select></label>
+            <div class="sda-checks">
+              <label><input type="checkbox" name="system.anchored" {{checked ship.anchored}}> Ancorado</label>
+              <label><input type="checkbox" name="system.safeHaven" {{checked ship.safeHaven}}> Refúgio seguro</label>
+            </div>
+            {{#if canNavigate}}
+              <div class="sda-actions">
+                <button type="button" data-action="wind">Sortear vento</button>
+                <button type="button" data-action="weather">Sortear condição</button>
+              </div>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="SD-box">
+          <div class="header"><label>Velas e gente</label><span></span></div>
+          <div class="content">
+            <label class="sda-row">Propulsão <select name="system.propulsion">{{selectOptions propulsionOptions selected=ship.propulsion}}</select></label>
+            {{#if rowing}}
+              <label class="sda-row">Ritmo à vela <input type="number" name="system.sailPace" value="{{ship.sailPace}}" min="0"></label>
+            {{else}}
+              <label class="sda-row">Ritmo a remo <input type="number" name="system.rowPace" value="{{ship.rowPace}}" min="0"></label>
+            {{/if}}
+            <label class="sda-row">Bônus de velame <input type="number" name="system.sailBonus" value="{{ship.sailBonus}}" min="0"></label>
+            <label class="sda-row">Velame latino <input type="checkbox" name="system.latinSail" {{checked ship.latinSail}}></label>
+            <label class="sda-row">Pessoas aptas <input type="number" name="system.operational" value="{{ship.operational}}" min="0"></label>
+            <label class="sda-row">Marujos comuns <input type="number" name="system.sailors" value="{{ship.sailors}}" min="0"></label>
+            <label class="sda-row">Carga adicional <input type="number" name="system.otherCargo" value="{{ship.otherCargo}}" min="0"></label>
+            <div class="sda-stats">
+              <div><strong>{{autonomyText}}</strong>Dias de autonomia</div>
+              <div><strong>{{ship.cargoUsed}} / {{ship.cargo}}</strong>Carga</div>
+            </div>
+          </div>
+        </div>
+
+        {{#if ship.description}}
+          <div class="SD-box sda-wide">
+            <div class="header"><label>Modelo</label><span></span></div>
+            <div class="content">{{{ship.description}}}</div>
+          </div>
         {{/if}}
-        <label>Bônus de velame <input type="number" name="system.sailBonus" value="{{ship.sailBonus}}" min="0"></label>
-        <label>Velame latino <input type="checkbox" name="system.latinSail" {{checked ship.latinSail}}></label>
-        <label>Pessoas aptas <input type="number" name="system.operational" value="{{ship.operational}}" min="0"></label>
-        <label>Marujos comuns <input type="number" name="system.sailors" value="{{ship.sailors}}" min="0"></label>
-        <label>Carga adicional <input type="number" name="system.otherCargo" value="{{ship.otherCargo}}" min="0"></label>
-      </div>
-      <p>Autonomia: <strong>{{autonomyText}}</strong> dias · Carga: <strong>{{ship.cargoUsed}} / {{ship.cargo}}</strong></p>
-    </fieldset>
-    <fieldset {{#unless editable}}disabled{{/unless}}>
-      <legend>Navegação</legend>
-      <div class="sda-grid">
-        <label>Destino <input name="system.destination" value="{{ship.destination}}"></label>
-        <label>Perigo <select name="system.danger">{{selectOptions dangers selected=ship.danger}}</select></label>
-        <label>Rumo <select name="system.heading">{{selectOptions directions selected=ship.heading}}</select></label>
-        <label>Vento <select name="system.wind">{{selectOptions directions selected=ship.wind}}</select></label>
-        <label>Condição <select name="system.condition">{{selectOptions weather selected=ship.condition}}</select></label>
-        <label>Ancorado <input type="checkbox" name="system.anchored" {{checked ship.anchored}}></label>
-        <label>Refúgio seguro <input type="checkbox" name="system.safeHaven" {{checked ship.safeHaven}}></label>
-      </div>
-      <p>Ritmo efetivo: <strong>{{ship.effectivePace}}</strong> hex/dia · Dia {{ship.day}} · {{ship.travelled}} hex percorridos · Contador {{ship.encounterCounter}}</p>
-    </fieldset>
-    {{#if canNavigate}}
-      <div class="sda-actions">
-        <button type="button" data-action="wind">Sortear vento</button>
-        <button type="button" data-action="weather">Sortear condição</button>
-        {{#if ship.incursion}}
-          <label>Hexágonos neste dia <input data-day-distance type="number" value="{{ship.effectivePace}}" min="0" max="{{ship.effectivePace}}"></label>
-          <button type="button" data-action="day">Avançar um dia</button>
-          <button type="button" data-action="finish">Encerrar incursão</button>
-        {{else}}
-          <button type="button" data-action="start">Iniciar incursão</button>
-        {{/if}}
-      </div>
-    {{/if}}
-    {{#if ship.description}}<details><summary>Descrição do modelo</summary>{{{ship.description}}}</details>{{/if}}
-  </section>
+      </fieldset>
+    </section>
+  </div>
 </div>

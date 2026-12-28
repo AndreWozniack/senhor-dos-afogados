@@ -30,6 +30,22 @@ Hooks.once("init", () => {
     hint: "No mapa de navegação (grid hexagonal ou escala em km), todo navio ocupa uma casa só, seja qual for o porte. No combate, vale o tamanho do token.",
     scope: "world", config: true, type: Boolean, default: true, requiresReload: true
   });
+  game.settings.register(ID, "bordaSuave", {
+    name: "Borda suave da visão",
+    hint: "Desfoque na borda da visão e da névoa de guerra, em todas as cenas. 0 usa o padrão do Foundry. Só aparece com o Modo de Desempenho em Alto ou Máximo.",
+    scope: "world", config: true,
+    type: new foundry.data.fields.NumberField({required: true, nullable: false, min: 0, max: 60, step: 2, initial: 24}),
+    onChange: () => {
+      if (canvas.ready) canvas.blur.strength = softEdge() ?? canvas.scene._source.grid.size / 25;
+    }
+  });
+});
+
+// Sem valor, o Foundry calcula a força pelo tamanho do grid.
+const softEdge = () => game.settings.get(ID, "bordaSuave") || undefined;
+
+Hooks.on("canvasInit", canvas => {
+  canvas.blurOptions = {...canvas.blurOptions, strength: softEdge()};
 });
 
 // Navio é a ficha de Embarcação ou qualquer ficha marcada pela âncora no token.

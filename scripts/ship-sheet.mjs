@@ -9,8 +9,9 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 
 export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["sda-ship"],
-    position: {width: 1000, height: 830},
+    // As classes do Shadowdark trazem o estilo da faixa, das abas e dos quadros.
+    classes: ["sda-ship", "shadowdark", "sheet", "themed", "theme-light"],
+    position: {width: 960, height: 900},
     window: {resizable: true},
     actions: {
       newCombat: ShipSheet.newCombat,
@@ -27,7 +28,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     {id: "combate", label: "Combate"},
     {id: "navegacao", label: "Navegação"}
   ]}};
-  static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, templates: [`modules/${ID}/templates/field.hbs`], scrollable: [""]}};
+  static PARTS = {body: {template: `modules/${ID}/templates/ship.hbs`, templates: [`modules/${ID}/templates/field.hbs`], scrollable: [".sda-content"]}};
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -41,7 +42,7 @@ export class ShipSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         : name === "name" ? this.actor.name : foundry.utils.getProperty(ship, name.slice("system.".length));
       return present({...field, name}, value);
     });
-    return {...context, ship, paper, naval: this.#navalFields(model, rowing), rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
+    return {...context, img: this.actor.img, shipName: this.actor.name, ship, paper, naval: this.#navalFields(model, rowing), rowing, tabs: this._prepareTabs("primary"), editable: this.isEditable, canNavigate: this.isEditable && game.user.isGM && !this.actor.pack, propulsionOptions: {vela: "Vela", remo: "Remo"}, directions: ["", ...DIRECTIONS].map(value => ({value, label: value || "Sem direção predominante"})),
       dangers: {insegura: "Inseguras", arriscada: "Arriscadas", mortal: "Mortais"},
       weather: ["Calmaria", "Névoa", "Tempestade", "Correnteza", "Mudança de Vento", "Tempo Limpo"].map(value => ({value, label: value})),
       autonomyText: this.actor.system.autonomy ?? "—"};

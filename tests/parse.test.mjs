@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseCreatures, parseWeapons, parseTalents } from "../tools/lib/parse.mjs";
-import { parseBoxes } from "../tools/lib/pdf.mjs";
+import { joinPages, parseBoxes } from "../tools/lib/pdf.mjs";
 
 // Folhas inventadas. Cada linha: [x, y, altura, texto]; a altura maior marca um nome.
 const sheet = (folha, lines) => ({folha, width: 840, linhas: lines.map(([x, y, h, text]) => ({x, y, h, text}))});
@@ -125,4 +125,24 @@ test("linha de arma que não se lê é relatada e não esconde as seguintes", ()
   assert.deepEqual(weapons.map(w => w.nome), ["Zarabatana"]);
   assert.equal(naoLidos.length, 1);
   assert.match(naoLidos[0].motivo, /arma não reconhecida: Trombone/);
+});
+
+test("deslocamento escrito com Perto, como na v0.3", () => {
+  const move = mv => {
+    const {movimento, notaMovimento} = parseCreatures([sheet(1, [[36, 36, 17, "Bicho"], [36, 70, 11, `CA 11, PV 7, ATQ 1 garra +1 (1d4), MV ${mv},`],
+      [36, 86, 11, "FOR +0, DES +0, CON +0,"], [36, 102, 11, "INT +0, SAB +0, CAR +0, AL N, NV 1."]])]).criaturas[0];
+    return [movimento, notaMovimento];
+  };
+  assert.deepEqual(move("Perto"), ["near", ""]);
+  assert.deepEqual(move("Perto x2 na água"), ["doubleNear", "na água"]);
+  assert.deepEqual(move("Perto ou Perto x2 na água"), ["near", "ou Perto x2 na água"]);
+});
+
+test("páginas soltas viram folhas de duas páginas", () => {
+  const page = folha => ({folha, width: 420, palavras: [{x: 36, x1: 60, y: 40, text: "p" + folha}], linhas: [{x: 36, y: 40, h: 11, text: "p" + folha}]});
+  const sheets = joinPages([1, 2, 3].map(page));
+  assert.deepEqual(sheets.map(s => [s.folha, s.width, s.linhas.map(l => [l.x, l.text])]),
+    [[1, 840, [[456, "p1"]]], [2, 840, [[36, "p2"], [456, "p3"]]]]);
+  const spread = [{...page(1), width: 840}];
+  assert.equal(joinPages(spread), spread);
 });

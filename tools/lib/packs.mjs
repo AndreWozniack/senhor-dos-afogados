@@ -4,6 +4,7 @@ import { FORMAT, ID } from "../../scripts/content-file.mjs";
 const PACKS = {
   embarcacoes: {label: "Embarcações de Barlavento", type: "Actor"},
   regras: {label: "O Senhor dos Afogados — Manuscrito", type: "JournalEntry", hidden: true},
+  consulta: {label: "Barlavento — Consulta dos Jogadores", type: "JournalEntry"},
   tabelas: {label: "Barlavento — Tabelas", type: "RollTable", hidden: true},
   criaturas: {label: "Barlavento — Criaturas", type: "Actor", hidden: true},
   classes: {label: "Barlavento — Classes", type: "Item"},
