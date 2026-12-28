@@ -54,7 +54,7 @@ function ship(s) {
   };
 }
 
-export function toDocuments({criaturas, itens, classes}) {
+export function toDocuments({criaturas, itens, classes, deuses = []}) {
   const full = new Map(criaturas.filter(c => c.tipo === "npc" && !c.usaFicha).map(c => [c.nome, c]));
   const actors = criaturas.map(c => c.tipo === "navio" ? ship(c) : npc(c, full.get(c.usaFicha)));
 
@@ -102,5 +102,8 @@ export function toDocuments({criaturas, itens, classes}) {
       titles: c.titulos.map(t => ({from: t.de, to: t.ate, lawful: t.ordeiro, chaotic: t.caotico, neutral: t.neutro}))
     }, c.folha));
   }
-  return {criaturas: actors, armas: [...weapons, ammunition], classes: classItems, talentos: talents, "talentos-tabelas": tables};
+  // A ficha de personagem lista os itens "Deity" de todos os compêndios.
+  const deities = deuses.map(d =>
+    item("deus:" + d.nome, d.nome, "Deity", {alignment: d.alinhamento, description: html(d.descricao)}, d.folha));
+  return {criaturas: actors, deuses: deities, armas: [...weapons, ammunition], classes: classItems, talentos: talents, "talentos-tabelas": tables};
 }

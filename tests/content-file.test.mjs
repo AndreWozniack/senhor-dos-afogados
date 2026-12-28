@@ -20,6 +20,7 @@ test("criaturas ficam escondidas dos jogadores e classes não", () => {
   const hidden = name => files["conteudo.json"].packs.find(p => p.name === name).hidden;
   assert.equal(hidden("criaturas"), true);
   assert.equal(hidden("classes"), false);
+  assert.equal(hidden("deuses"), false);
 });
 
 test("o arquivo gerado é aceito pelo importador", () =>

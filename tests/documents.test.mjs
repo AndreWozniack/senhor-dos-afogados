@@ -76,6 +76,13 @@ test("tabela de talentos concede os talentos por faixa", () => {
   for (const result of table.results) assert.ok(talents.has(tail(result.documentUuid)));
 });
 
+test("deus vira item que a ficha de personagem lista", () => {
+  const [deity] = docs.deuses;
+  assert.equal(deity.type, "Deity");
+  assert.equal(deity.name, "Deus de Teste");
+  assert.deepEqual(deity.system, {alignment: "chaotic", description: "<p>Cuida dos testes.</p>"});
+});
+
 test("texto do conteúdo é escapado", () => {
   const content = fixture();
   content.criaturas[0].descricao = "Um <script> & outro.\n\nSegundo parágrafo.";

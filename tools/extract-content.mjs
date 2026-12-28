@@ -56,6 +56,8 @@ async function draft() {
   if (!await optional("tabelas.json")) {
     await save("tabelas.json", book.tabelas.map((t, i) => ({nome: `Tabela ${i + 1} (folha ${t.folha})`, ...t})));
   }
+  // Os deuses são escritos à mão.
+  if (!await optional("deuses.json")) await save("deuses.json", []);
   if (!await optional("fontes.json")) await save("fontes.json", {folhas: book.folhas.map(f => f.hash)});
 
   console.log(`Acrescentados: ${merged.criaturas.length - criaturas.length} criaturas e navios, ` +

@@ -23,12 +23,12 @@ export async function loadContent(dir) {
       throw new Error(`${file}: ${error.message}`);
     }
   };
-  const [criaturas, itens, classes, tabelas] = await Promise.all(
-    ["criaturas.json", "itens.json", "classes.json", "tabelas.json"].map(read));
-  return {criaturas, itens, classes, tabelas};
+  const [criaturas, itens, classes, tabelas, deuses] = await Promise.all(
+    ["criaturas.json", "itens.json", "classes.json", "tabelas.json", "deuses.json"].map(read));
+  return {criaturas, itens, classes, tabelas, deuses};
 }
 
-export function validateContent({criaturas, itens, classes, tabelas = []}) {
+export function validateContent({criaturas, itens, classes, tabelas = [], deuses = []}) {
   const errors = validateTables(tabelas);
   const check = (ok, label, field) => ok || errors.push(`${label}: campo "${field}" ausente ou inválido`);
   const texts = (record, label, fields) => fields.forEach(f => check(typeof record[f] === "string" && record[f].trim(), label, f));
@@ -41,6 +41,13 @@ export function validateContent({criaturas, itens, classes, tabelas = []}) {
   unique(criaturas.map(c => c.nome), "criaturas");
   unique([...weapons.map(w => w.nome), ammo.nome], "itens");
   unique(classes.map(c => c.nome), "classes");
+  unique(deuses.map(d => d.nome), "deuses");
+  for (const d of deuses) {
+    const label = d.nome ?? "deus sem nome";
+    texts(d, label, ["nome", "descricao"]);
+    integers(d, label, ["folha"]);
+    check(ALIGNMENTS.includes(d.alinhamento), label, "alinhamento");
+  }
 
   const full = new Map(criaturas.filter(c => c.tipo === "npc" && !c.usaFicha).map(c => [c.nome, c]));
   for (const c of criaturas) {

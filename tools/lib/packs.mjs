@@ -10,6 +10,7 @@ const PACKS = {
   classes: {label: "Barlavento — Classes", type: "Item"},
   talentos: {label: "Barlavento — Talentos", type: "Item"},
   "talentos-tabelas": {label: "Barlavento — Tabelas de Talento", type: "RollTable"},
+  deuses: {label: "Barlavento — Deuses", type: "Item"},
   armas: {label: "Barlavento — Armas de Fogo", type: "Item"},
   // Notas pessoais do autor: nunca entram no arquivo dos compradores.
   atlas: {label: "Barlavento — Notas do Mestre", type: "JournalEntry", hidden: true, personal: true}

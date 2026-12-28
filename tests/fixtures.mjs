@@ -22,6 +22,7 @@ export function fixture() {
       municao: {nome: "Dardos de Teste", quantidade: 8, espacos: 1, po: 2, descricao: "Pontudos."}
     },
     tabelas: [],
+    deuses: [{nome: "Deus de Teste", alinhamento: "chaotic", folha: 4, descricao: "Cuida dos testes."}],
     classes: [{
       nome: "Testador", folha: 1, descricao: "Testa coisas.", pv: "d6",
       armas: ["sistema:dagger", "modulo:Zarabatana"], armaduras: ["sistema:leather"],

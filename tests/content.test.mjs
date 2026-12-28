@@ -41,10 +41,12 @@ test("valor que o Foundry recusaria é erro", () => {
   c.criaturas[0].alinhamento = "O";
   c.criaturas[0].ataques[0].alcance = ["perto"];
   c.criaturas[0].pv = 3.5;
+  c.deuses[0].alinhamento = "Caótico";
   c.criaturas[2].porte = "Enorme";
   c.itens.armas[0].dano = "1d4";
   const all = errors(c);
   for (const field of ["movimento", "alinhamento", "alcance", "pv", "porte", "dano"]) assert.match(all, new RegExp(field));
+  assert.match(all, /Deus de Teste.*alinhamento/);
 });
 
 test("tabela de talentos precisa cobrir 2 a 12 sem buraco", () => {
