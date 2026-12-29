@@ -54,6 +54,14 @@ test("armas de uma e duas mãos usam a mesma munição", () => {
   assert.equal(one.system.ammoClass, "dardos-de-teste");
 });
 
+test("equipamento vira item comum, sem munição nem espaço", () => {
+  const strap = docs.armas.find(i => i.name === "Correia de Teste");
+  assert.equal(strap.type, "Basic");
+  assert.equal(strap.system.isAmmunition, undefined);
+  assert.equal(strap.system.cost.gp, 4);
+  assert.equal(strap.system.slots.slots_used, 0);
+});
+
 test("classe aponta para documentos que existem", () => {
   const cls = docs.classes[0];
   const ids = new Set([...docs.talentos, ...docs.armas].map(i => i._id));
