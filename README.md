@@ -39,7 +39,7 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 - Os deuses do livro, na lista de divindades da ficha de personagem.
 - Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
 
-As criaturas já vêm com token próprio (ilustrações em domínio público; veja `assets/tokens`). As cenas prontas com os mapas das aventuras não fazem parte do módulo.
+As criaturas já vêm com token próprio (ilustrações em domínio público; veja `assets/tokens`). Para os NPCs do Mestre há 61 tokens genéricos de humanos, elfos, anões, halflings, goblins e meio-orcs: guardas, mercadores, taverneiros e outros. No seletor de arquivos do Foundry, estão em `modules/senhor-dos-afogados/assets/tokens/npcs`. As cenas prontas com os mapas das aventuras não fazem parte do módulo.
 
 ## Regras implementadas
 
@@ -111,6 +111,10 @@ Se o desenho mudar de lugar algum quadro ou linha, ajuste as medidas em `scripts
 `assets/tokens/*.webp` são os retratos e tokens das criaturas, com o nome da ficha sem acento (`capitao-pirata.webp`). O build liga cada ficha à imagem de mesmo nome; sem imagem, fica o ícone do Foundry. Casas ocupadas e o desenho dos navios com nome próprio ficam em `tools/lib/images.mjs`.
 
 As imagens vão no módulo, não no `conteudo.json`: publique a versão do módulo antes de entregar um conteúdo que use imagens novas.
+
+## Tokens genéricos de NPC
+
+`assets/tokens/npcs/<ancestralidade>-<função>.webp` são para o Mestre escolher à mão; o build não os liga a nenhuma ficha. A origem de cada imagem está em `assets/tokens/npcs/creditos.txt`.
 
 ## Arquivos de conteúdo
 

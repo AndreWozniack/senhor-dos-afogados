@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { creatureImage, shipImage } from "../tools/lib/images.mjs";
 import { toDocuments } from "../tools/lib/documents.mjs";
@@ -42,4 +42,17 @@ test("as fichas geradas levam retrato, token e as opções de antes", () => {
   assert.equal(creature.prototypeToken.actorLink, false);
   assert.equal(ship.prototypeToken.texture.src, ship.img);
   assert.equal(ship.prototypeToken.actorLink, true);
+});
+
+test("todo token genérico de NPC tem nome padronizado e origem registrada", () => {
+  const folder = join(root, "assets/tokens/npcs");
+  const credits = readFileSync(join(folder, "creditos.txt"), "utf8");
+  const tokens = readdirSync(folder).filter(n => n.endsWith(".webp"));
+  for (const race of ["human[oa]", "elf[oa]", "ana(?:o)?", "halfling", "goblin", "meio-orc"]) {
+    assert.ok(tokens.some(n => new RegExp(`^${race}-guarda\\.webp$`).test(n)), race);
+  }
+  for (const name of tokens) {
+    assert.match(name, /^(human[oa]|elf[oa]|anao?|halfling|goblin|meio-orc)-[a-z-]+\.webp$/);
+    assert.ok(credits.includes(`  ${name}  <-`), name);
+  }
 });

@@ -1,0 +1,109 @@
+TOKENS DE NPC - ORIGEM DAS IMAGENS
+Livros do Project Gutenberg, em domínio público nos EUA. Consultados em 28/12/2026.
+Recorte, contraste e moldura feitos para o projeto. As orelhas dos elfos e de três goblins e as presas dos meio-orcs foram desenhadas por código (tokens_npcs.py).
+
+"Swedish Fairy Tales", de Herman Hofberg (1890), ilustrador não identificado aqui.
+  https://www.gutenberg.org/ebooks/73093
+  anao-taverneiro.webp  <-  p122.jpg
+
+Arthur Rackham, em "Snowdrop & Other Tales", dos Irmãos Grimm (1920).
+  https://www.gutenberg.org/ebooks/37381
+  goblin-guarda.webp  <-  ill05.png
+  goblin-ladrao.webp  <-  tpage.png
+
+Arthur Rackham, em "The Rhinegold & The Valkyrie", de Richard Wagner (1910).
+  https://www.gutenberg.org/ebooks/48214
+  anao-guarda.webp  <-  valkyrie_pl_008.jpg
+  anao-ferreiro.webp  <-  valkyrie_pl_017.jpg
+
+H. J. Ford, em "The Yellow Fairy Book", org. Andrew Lang (1894).
+  https://www.gutenberg.org/ebooks/28314
+  halfling-cozinheira.webp  <-  0056.png
+  goblin-capanga.webp  <-  0273.png
+  goblin-curandeira.webp  <-  0168.png
+
+Howard Pyle, "The Story of Sir Launcelot and His Companions" (1907).
+  https://www.gutenberg.org/ebooks/33702
+  humano-guarda.webp  <-  s0337.png
+  humana-nobre.webp  <-  s0089.png
+  elfa-nobre.webp  <-  s0249.png
+  elfa-mercadora.webp  <-  s0061.png
+  elfa-curandeira.webp  <-  s0001.png
+  elfa-barda.webp  <-  s0214.png
+  meio-orc-guarda.webp  <-  s0213.png
+
+Howard Pyle, "The Story of the Champions of the Round Table" (1905).
+  https://www.gutenberg.org/ebooks/10745
+  humano-guarda-chapeu.webp  <-  014.gif
+  humana-mercadora.webp  <-  050.gif
+  elfo-guarda.webp  <-  048.gif
+  elfo-oficial.webp  <-  036.l.gif
+  elfa-sacerdotisa.webp  <-  053.gif
+  elfa-dancarina.webp  <-  011.l.gif
+  anao-nobre.webp  <-  030.gif
+
+Howard Pyle, "Twilight Land" (1895).
+  https://www.gutenberg.org/ebooks/47564
+  humano-pescador.webp  <-  i_b_301.png
+  humano-sacerdote.webp  <-  i_b_033.png
+  humano-sabio.webp  <-  i_b_097.png
+  humana-barda.webp  <-  i_b_095.png
+
+John D. Batten, em "Celtic Folk and Fairy Tales", org. Joseph Jacobs.
+  https://www.gutenberg.org/ebooks/35862
+  humano-mendigo.webp  <-  image_168.jpg
+  anao-artesao.webp  <-  image_132.jpg
+  halfling-campones.webp  <-  image_072_1.jpg
+  halfling-mercador.webp  <-  image_072_1.jpg
+  halfling-viajante.webp  <-  image_075.jpg
+  halfling-nobre.webp  <-  image_124.jpg
+  goblin-taverneiro.webp  <-  image_047_1.jpg
+  meio-orc-ermitao.webp  <-  image_065.jpg
+  meio-orc-agiota.webp  <-  image_043.jpg
+
+John D. Batten, em "Europa's Fairy Book", org. Joseph Jacobs (1916).
+  https://www.gutenberg.org/ebooks/26019
+  humana-curandeira.webp  <-  image_044.jpg
+  halfling-arauto.webp  <-  image_001.jpg
+  meio-orc-ferreira.webp  <-  image_036.jpg
+  meio-orc-taverneiro.webp  <-  image_023.jpg
+  meio-orc-mercador.webp  <-  image_004.jpg
+
+John D. Batten, em "More Celtic Fairy Tales", org. Joseph Jacobs (1894).
+  https://www.gutenberg.org/ebooks/34453
+  anao-mercador.webp  <-  ii35.jpg
+  halfling-taverneiro.webp  <-  ii97.jpg
+  goblin-mercador.webp  <-  ii48.jpg
+  goblin-musico.webp  <-  ii54.jpg
+  meio-orc-marujo.webp  <-  ii78.jpg
+
+John D. Batten, em "More English Fairy Tales", org. Joseph Jacobs (1894).
+  https://www.gutenberg.org/ebooks/14241
+  humano-estivador.webp  <-  illus020.jpg
+  humana-idosa.webp  <-  illus176.jpg
+  goblin-porteira.webp  <-  illus213.jpg
+  meio-orc-capanga.webp  <-  illus059.jpg
+
+T. H. Thomas, em "British Goblins", de Wirt Sikes (1880).
+  https://www.gutenberg.org/ebooks/34704
+  humano-campones.webp  <-  bg04.jpg
+
+W. Heath Robinson, "Bill the Minder" (1912).
+  https://www.gutenberg.org/ebooks/33570
+  humana-faxineira.webp  <-  i_158.jpg
+  anao-sacerdote.webp  <-  i_179.jpg
+  halfling-guarda.webp  <-  i_018.jpg
+  halfling-banqueiro.webp  <-  i_164.jpg
+  goblin-agiota.webp  <-  i_035.jpg
+
+W. Heath Robinson, em "Old-Time Stories", de Charles Perrault (1921).
+  https://www.gutenberg.org/ebooks/31431
+  humano-mercador.webp  <-  img036.jpg
+  humana-criada.webp  <-  img040.jpg
+  halfling-taverneira.webp  <-  img018.jpg
+  halfling-aprendiz.webp  <-  img031.jpg
+
+Walter Crane, em "Household Stories by the Brothers Grimm" (1882).
+  https://www.gutenberg.org/ebooks/19068
+  anao-marujo.webp  <-  illus-125.jpg
+  ana-cozinheira.webp  <-  illus-125.jpg
