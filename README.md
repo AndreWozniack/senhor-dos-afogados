@@ -39,7 +39,7 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 - Os deuses do livro, na lista de divindades da ficha de personagem.
 - Classes jogáveis com tabelas de talentos, armas pessoais com munição e fichas de criaturas e embarcações (privadas para o Mestre). Os efeitos de talentos e habilidades são aplicados à mão.
 
-As criaturas já vêm com token próprio (ilustrações em domínio público; veja `assets/tokens`). Para os NPCs do Mestre há 61 tokens genéricos de humanos, elfos, anões, halflings, goblins e meio-orcs: guardas, mercadores, taverneiros e outros. No seletor de arquivos do Foundry, estão em `modules/senhor-dos-afogados/assets/tokens/npcs`. As cenas prontas com os mapas das aventuras não fazem parte do módulo.
+As criaturas já vêm com token próprio (ilustrações em domínio público; veja `assets/tokens`). Para os NPCs do Mestre há 61 tokens genéricos de humanos, elfos, anões, halflings, goblins e meio-orcs: guardas, mercadores, taverneiros e outros. Eles vêm prontos no compêndio **NPCs genéricos**, só para o Mestre: abra a aba Compêndios e arraste para o mapa. As imagens também estão no seletor de arquivos, em `modules/senhor-dos-afogados/assets/tokens/npcs`. As cenas prontas com os mapas das aventuras não fazem parte do módulo.
 
 ## Regras implementadas
 
@@ -114,7 +114,7 @@ As imagens vão no módulo, não no `conteudo.json`: publique a versão do módu
 
 ## Tokens genéricos de NPC
 
-`assets/tokens/npcs/<ancestralidade>-<função>.webp` são para o Mestre escolher à mão; o build não os liga a nenhuma ficha. A origem de cada imagem está em `assets/tokens/npcs/creditos.txt`.
+`assets/tokens/npcs/<ancestralidade>-<função>.webp` são as imagens do compêndio **NPCs genéricos**. Nomes, pastas e fichas ficam em `tools/lib/npcs.mjs`; `npm run build:npcs` gera `compendios/npcs` (fora do repositório), e `npm run release` faz isso sozinho. É o único compêndio do módulo público: o conteúdo do livro continua no `conteudo.json`. A origem de cada imagem está em `assets/tokens/npcs/creditos.txt`.
 
 ## Arquivos de conteúdo
 

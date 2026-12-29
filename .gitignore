@@ -2,6 +2,7 @@ node_modules/
 .build/
 .DS_Store
 packs/
+compendios/
 dist/
 content/
 .superpowers/
