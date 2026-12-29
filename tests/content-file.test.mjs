@@ -37,7 +37,7 @@ test("arquivo errado, incompleto ou novo demais é recusado", () => {
 test("reimportar troca o que é do arquivo e preserva o que é do Mestre", () =>
   assert.deepEqual(staleIds(["velho", "atual", "do-mestre"], ["velho", "atual"], ["atual", "novo"]), ["velho", "atual"]));
 
-test("o módulo público só declara o compêndio de NPCs genéricos, escondido dos jogadores", async () => {
+test("o módulo público não declara compêndios", async () => {
   const manifest = JSON.parse(await readFile(new URL("../module.json", import.meta.url), "utf8"));
-  assert.deepEqual(manifest.packs.map(p => [p.name, p.path, p.ownership.PLAYER]), [["npcs", "compendios/npcs", "NONE"]]);
+  assert.equal(manifest.packs, undefined);
 });
