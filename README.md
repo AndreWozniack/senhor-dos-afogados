@@ -33,7 +33,7 @@ Os dias são abstratos e independentes do relógio global de jogo; a posição d
 - 14 diários para o Mestre: os capítulos do livro v0.3 (27/12/2026), os apêndices e a Consulta Rápida do Mestre.
 - 1 diário com a Consulta Rápida dos jogadores, em compêndio visível para eles.
 - 8 diários de cenário e Atlas do backup Obsidian, privados para o Mestre.
-- 25 tabelas, incluindo três faixas de Fama para Contratos e Trabalhos e os encontros das aventuras, com o texto do livro (`content/tabelas.json`). `npm run check` compara cada linha com o PDF; Encontros Diurnos, Encontros Noturnos, Canções Lendárias e Contratos e Trabalhos são conferidas à mão.
+- 26 tabelas, com Falha de Arma de Fogo, incluindo três faixas de Fama para Contratos e Trabalhos e os encontros das aventuras, com o texto do livro (`content/tabelas.json`). `npm run check` compara cada linha com o PDF; Encontros Diurnos, Encontros Noturnos, Canções Lendárias e Contratos e Trabalhos são conferidas à mão.
 - Compatível com Dice So Nice: as rolagens da ficha naval vão ao chat como rolagens de verdade. O módulo não altera funções do sistema (não usa libWrapper).
 
 - Os deuses do livro, na lista de divindades da ficha de personagem.

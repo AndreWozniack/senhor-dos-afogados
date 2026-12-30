@@ -38,8 +38,9 @@ export function validateContent({criaturas, itens, classes, tabelas = [], deuses
 
   const weapons = itens.armas ?? [];
   const ammo = itens.municao ?? {};
+  const gear = itens.equipamentos ?? [];
   unique(criaturas.map(c => c.nome), "criaturas");
-  unique([...weapons.map(w => w.nome), ammo.nome], "itens");
+  unique([...weapons, ...gear].map(i => i.nome).concat(ammo.nome), "itens");
   unique(classes.map(c => c.nome), "classes");
   unique(deuses.map(d => d.nome), "deuses");
   for (const d of deuses) {
@@ -83,6 +84,10 @@ export function validateContent({criaturas, itens, classes, tabelas = [], deuses
     check(/^d\d+$/.test(w.dano), label, "dano");
     check(RANGES.includes(w.alcance), label, "alcance");
     check([1, 2].includes(w.maos), label, "maos");
+  }
+  for (const g of gear) {
+    texts(g, g.nome ?? "equipamento sem nome", ["nome"]);
+    integers(g, g.nome ?? "equipamento sem nome", ["po", "espacos", "folha"]);
   }
   texts(ammo, "munição", ["nome"]);
   integers(ammo, ammo.nome ?? "munição", ["quantidade", "espacos", "po"]);

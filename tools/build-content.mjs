@@ -31,7 +31,7 @@ const readNotes = async folder => Promise.all((await readdir(folder)).filter(n =
 // O índice remissivo só serve com os links do Obsidian.
 const chapters = (await readNotes(join(edition, "01 - Manuscrito"))).filter(n => !n.name.includes("Índice Remissivo"));
 const quick = await readNotes(join(edition, "11 - Consulta Rápida"));
-const SOURCE = "Livro v0.3, de 27-12-2026";
+const SOURCE = "Livro v0.3, armas de fogo revistas em 29-12-2026";
 const chapter = (prefix, list) => list.find(n => n.name.startsWith(prefix + " —"));
 const journals = [...chapters.map(n => journal(n, "edicao", SOURCE)), ...quick.filter(n => n.name.includes("Mestre")).map(n => sections(n, "consulta"))];
 const consulta = quick.filter(n => n.name.includes("Jogadores")).map(n => sections(n, "consulta"));

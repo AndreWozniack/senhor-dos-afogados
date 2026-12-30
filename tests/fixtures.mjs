@@ -19,7 +19,8 @@ export function fixture() {
         {nome: "Zarabatana", po: 3, dano: "d4", alcance: "near", maos: 1, espacos: 1, descricao: "Sopra.", folha: 1},
         {nome: "Trabuco de Teste", po: 9, dano: "d10", alcance: "far", maos: 2, espacos: 2, descricao: "Atira.", folha: 1}
       ],
-      municao: {nome: "Dardos de Teste", quantidade: 8, espacos: 1, po: 2, descricao: "Pontudos."}
+      municao: {nome: "Dardos de Teste", quantidade: 8, espacos: 1, po: 2, descricao: "Pontudos."},
+      equipamentos: [{nome: "Correia de Teste", po: 4, espacos: 0, folha: 1, descricao: "Segura coisas."}]
     },
     tabelas: [],
     deuses: [{nome: "Deus de Teste", alinhamento: "chaotic", folha: 4, descricao: "Cuida dos testes."}],

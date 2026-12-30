@@ -69,6 +69,8 @@ export function toDocuments({criaturas, itens, classes, deuses = []}) {
   }, w.folha));
   const ammunition = item("municao:" + ammo.nome, ammo.nome, "Basic",
     {...physical(ammo.po, ammo.espacos, ammo.quantidade), description: html(ammo.descricao), isAmmunition: true});
+  const equipment = (itens.equipamentos ?? []).map(g => item("equipamento:" + g.nome, g.nome, "Basic",
+    {...physical(g.po, g.espacos), description: html(g.descricao)}, g.folha));
   const weaponIds = new Map(itens.armas.map((w, i) => [w.nome, weapons[i]._id]));
   const gear = ref => {
     const [origin, key] = ref.split(":");
@@ -105,5 +107,5 @@ export function toDocuments({criaturas, itens, classes, deuses = []}) {
   // A ficha de personagem lista os itens "Deity" de todos os compêndios.
   const deities = deuses.map(d =>
     item("deus:" + d.nome, d.nome, "Deity", {alignment: d.alinhamento, description: html(d.descricao)}, d.folha));
-  return {criaturas: actors, deuses: deities, armas: [...weapons, ammunition], classes: classItems, talentos: talents, "talentos-tabelas": tables};
+  return {criaturas: actors, deuses: deities, armas: [...weapons, ammunition, ...equipment], classes: classItems, talentos: talents, "talentos-tabelas": tables};
 }
